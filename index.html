@@ -25,7 +25,11 @@
         } else {
           var host = 'unpkg' + '.com';
           var pkg = '/@vkontakte/vk-bridge' + '/dist/browser.min.js';
-          document.write('<scr' + 'ipt src="https://' + host + pkg + '"><\/scr' + 'ipt>');
+          var isVK = location.search.indexOf('vk_app_id=') !== -1 || document.referrer.indexOf('vk.') !== -1;
+if (isVK) {
+  document.write('<scr' + 'ipt src="https://' + host + pkg + '"><\/scr' + 'ipt>');
+}
+
         }
       }
     })();
