@@ -1,0 +1,32 @@
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0a1c17;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body.pap-app {
+  display: flex; align-items: center; justify-content: center;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+  -webkit-touch-callout: none;
+}
+#pap-canvas {
+  display: block; touch-action: none;
+  width: 100%; height: 100%;
+}
+#pap-noscript {
+  color: #cfd4dc; font-size: 16px; padding: 24px 32px;
+  background: rgba(20,24,33,.7); border-radius: 12px;
+}
+html.pap-js #pap-noscript {
+  display: none;
+}
+html.pap-js #pap-noscript.pap-err {
+  display: block;
+}
