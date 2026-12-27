@@ -4,6 +4,9 @@ var PAPSdk = (function () {
   var platform = 'none'; // 'yandex' | 'vk' | 'none'
   var sdk = null, player = null, lb = null, payments = null;
   var vk = null, vkParams = {};
+    var VK_WORKER_URL = 'https://vk-mahjong-pay.masterok063.workers.dev';
+  var vkUserName = '';
+  var vkLocationHash = '';
   var KEY = 'pap_save_v1';
   var cloudSaveCache = null;
   var gameplayActive = false;
@@ -79,6 +82,13 @@ var PAPSdk = (function () {
         }
       } catch (e) {}
     }
+	
+	if (vkLocationHash) {
+      var vh = vkLocationHash.replace(/^#/, '');
+      if (vh.indexOf('duel=') === 0) { return decodeURIComponent(vh.slice(5)); }
+      if (/^[0-9A-Za-z]{3}-?[0-9]{3}$/.test(vh)) { return vh; }
+    }
+	
     try {
       if (typeof window !== 'undefined' && window.location) {
         if (window.location.hash) {
@@ -192,6 +202,24 @@ var PAPSdk = (function () {
     return null;
   }
 
+   function postVkScore(boardName, val) {
+    if (!VK_WORKER_URL || typeof fetch !== 'function') { return; }
+    var launchStr = (typeof window !== 'undefined' && window.location && window.location.search) || '';
+    if (!launchStr) { return; }
+    var cCode = LANG_TO_COUNTRY[getLang()] || 'RU';
+    fetch(VK_WORKER_URL + '/lb/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        launch: launchStr,
+        board: boardName,
+        score: val,
+        name: vkUserName,
+        country: cCode
+      })
+    }).catch(function () {});
+  }
+
   function submitScore(score) {
     var s = Math.floor(score);
     if (s <= lastSubmittedScore) { return; }
@@ -206,6 +234,8 @@ var PAPSdk = (function () {
     lastScoreTime = now;
     if (platform === 'yandex' && lb && typeof lb.setScore === 'function') {
       try { lb.setScore('mainScore', s).catch(function () {}); } catch (e) {}
+    } else if (platform === 'vk') {
+      postVkScore('mainScore', s);
     }
   }
 
@@ -223,6 +253,8 @@ var PAPSdk = (function () {
     lastDuelTime = now;
     if (platform === 'yandex' && lb && typeof lb.setScore === 'function') {
       try { lb.setScore('duelWins', w).catch(function () {}); } catch (e) {}
+    } else if (platform === 'vk') {
+      postVkScore('duelWins', w);
     }
   }
 
@@ -252,6 +284,27 @@ var PAPSdk = (function () {
           .catch(function () { cb(null); });
         return;
       } catch (e) {}
+    } else if (platform === 'vk' && VK_WORKER_URL && typeof fetch === 'function') {
+      var myUid = String(vkParams.vk_user_id || '');
+      fetch(VK_WORKER_URL + '/lb/top?board=' + encodeURIComponent(targetBoard))
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.entries)) { cb(null); return; }
+          var outVk = new Array();
+          for (var j = 0; j < data.entries.length; j++) {
+            var it = data.entries[j];
+            outVk.push({
+              rank: j + 1,
+              name: it.name || '',
+              score: it.score || 0,
+              country: it.country || 'RU',
+              me: myUid && String(it.uid) === myUid
+            });
+          }
+          cb(outVk);
+        })
+        .catch(function () { cb(null); });
+      return;
     }
     cb(null);
   }
@@ -575,29 +628,47 @@ if (Array.isArray(list)) { pendingPurchases = list; }
 return Promise.all(new Array(p1, p3)).then(function () { return api(); });
 }).catch(function () { return api(); });
 }
-function initVK() {
-platform = 'vk';
-vk = window.vkBridge;
-vkParams = parseQueryParams();
-return vk.send('VKWebAppInit')
-.then(function () {
-// Предзагрузка рекламы в фоне (ускоряет показ на мобильных устройствах и в ОК)
-try { vk.send('VKWebAppCheckNativeAds', { ad_format: 'reward' }).catch(function () {}); } catch (e) {}
-try { vk.send('VKWebAppCheckNativeAds', { ad_format: 'interstitial' }).catch(function () {}); } catch (e) {}
-return vk.send('VKWebAppStorageGet', { keys: [KEY, KEY + '_2'] }).then(function (res) {
-if (res && Array.isArray(res.keys)) {
-var part1 = '', part2 = '';
-for (var i = 0; i < res.keys.length; i++) {
-if (res.keys[i].key === KEY) { part1 = res.keys[i].value || ''; }
-if (res.keys[i].key === KEY + '_2') { part2 = res.keys[i].value || ''; }
-}
-if (part1) { cloudSaveCache = part1 + part2; }
-}
-}).catch(function () {});
-})
-.then(function () { return api(); })
-.catch(function () { return api(); });
-}
+  function initVK() {
+    platform = 'vk';
+    vk = window.vkBridge;
+    vkParams = parseQueryParams();
+    try {
+      vk.subscribe(function (e) {
+        if (e && e.detail && e.detail.type === 'VKWebAppLocationChanged' && e.detail.data && e.detail.data.location) {
+          vkLocationHash = String(e.detail.data.location);
+        }
+      });
+    } catch (e) {}
+    return vk.send('VKWebAppInit')
+      .then(function () {
+        try { vk.send('VKWebAppCheckNativeAds', { ad_format: 'reward' }).catch(function () {}); } catch (e) {}
+        try { vk.send('VKWebAppCheckNativeAds', { ad_format: 'interstitial' }).catch(function () {}); } catch (e) {}
+        var pInfo = vk.send('VKWebAppGetUserInfo').then(function (u) {
+          if (u && u.first_name) {
+            vkUserName = u.first_name + (u.last_name ? (' ' + u.last_name.charAt(0) + '.') : '');
+          }
+        }).catch(function () {});
+        var pHash = vk.send('VKWebAppGetLaunchParams').then(function (lp) {
+          if (lp && lp.vk_ref && String(lp.vk_ref).indexOf('duel_') === 0) {
+            vkLocationHash = String(lp.vk_ref).slice(5);
+          }
+        }).catch(function () {});
+        var pStore = vk.send('VKWebAppStorageGet', { keys: [KEY, KEY + '_2'] }).then(function (res) {
+          if (res && Array.isArray(res.keys)) {
+            var part1 = '', part2 = '';
+            for (var i = 0; i < res.keys.length; i++) {
+              if (res.keys[i].key === KEY) { part1 = res.keys[i].value || ''; }
+              if (res.keys[i].key === KEY + '_2') { part2 = res.keys[i].value || ''; }
+            }
+            if (part1) { cloudSaveCache = part1 + part2; }
+          }
+        }).catch(function () {});
+        return Promise.all([pInfo, pHash, pStore]);
+      })
+      .then(function () { return api(); })
+      .catch(function () { return api(); });
+  }
+
 function init() {
 if (typeof window === 'undefined') { return Promise.resolve(api()); }
 if (window.YaGames) { return initYandex(); }
