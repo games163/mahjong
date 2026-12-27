@@ -102,6 +102,9 @@ var freeShuffleUsedInRound = false;
 var selected = -1;
 var modal = null;
 var modalData = null;
+var modal = null;
+var modalData = null;
+var pendingAchCelebrate = null;
 var hintPair = null;
 var hintUntil = 0;
 var errorTile = -1;
@@ -711,21 +714,18 @@ animActive = true;
       showToast(t('star_chest'), true);
     }
 
-    if (newlyUnlocked.length > 0) {
+      if (newlyUnlocked.length > 0) {
       playSfx('buy');
       var last = newlyUnlocked[newlyUnlocked.length - 1];
-      if (!fromModalWin && screen !== 'game') {
+      if (!fromModalWin && screen !== 'game' && modal === null) {
         modal = 'ach_celebrate';
         modalData = last;
         setGameplayState(false);
-      } else if (newlyUnlocked.length === 1) {
-        showToast(last.title + ' [' + last.tier + '/7] (+' + last.reward + ')', true);
       } else {
-        var sumRew = 0;
-        for (var u = 0; u < newlyUnlocked.length; u++) { sumRew += newlyUnlocked[u].reward; }
-        showToast(t('ach_btn') + ' x' + newlyUnlocked.length + ' (+' + sumRew + ')', true);
+        pendingAchCelebrate = last;
       }
     }
+
   }
 
   function setGameplayState(playing) {
@@ -4118,9 +4118,17 @@ if (id === 'ach_next') { if (achPage < 2) { achPage++; dirty = true; } return; }
     }
 
 if (id === 'to_menu' || id === 'menu' || id === 'menu_win' || id === 'menu_nomoves') {
-if (id === 'menu_win') { maybeInterstitial(); }
-toMenu(); return;
+  if (id === 'menu_win') { maybeInterstitial(); }
+  toMenu();
+  if (pendingAchCelebrate) {
+    modal = 'ach_celebrate';
+    modalData = pendingAchCelebrate;
+    pendingAchCelebrate = null;
+    dirty = true;
+  }
+  return;
 }
+
 if (id === 'hint') { useHint(false); return; }
 if (id === 'magnet') { useMagnet(false); return; }
 if (id === 'lantern') { useLantern(false); return; }
@@ -4140,15 +4148,24 @@ if (id === 'claim_x2') { claimX2(); return; }
     }
 
 if (id === 'next') {
-var prevMode = mode;
-var prevLvl = level;
-var wasDuel = !!(modalData && modalData.duelResult);
-maybeInterstitial();
-if (wasDuel) { startDuelMatch(null); }
-else if (prevMode === 'level') { startRound('level', prevLvl + 1); }
-else if (prevMode === 'zen') { startRound('zen', 0); }
-else { toMenu(); }
+  if (pendingAchCelebrate) {
+    modal = 'ach_celebrate';
+    modalData = pendingAchCelebrate;
+    pendingAchCelebrate = null;
+    dirty = true;
+    return;
+  }
+  var prevMode = mode;
+  var prevLvl = level;
+  var wasDuel = !!(modalData && modalData.duelResult);
+  maybeInterstitial();
+  if (wasDuel) { startDuelMatch(null); }
+  else if (prevMode === 'level') { startRound('level', prevLvl + 1); }
+  else if (prevMode === 'zen') { startRound('zen', 0); }
+  else { toMenu(); }
 }
+
+
 }
 function processTapAt(p) {
 if (adBusy) { return; }
