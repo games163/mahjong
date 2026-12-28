@@ -15,6 +15,7 @@ var PAPSdk = (function () {
   var pendingPurchases = new Array();
   var lastSubmittedScore = -1, lastScoreTime = 0, scoreRetryTimer = null;
   var lastSubmittedDuel = -1, lastDuelTime = 0, duelRetryTimer = null;
+var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTimer = null;
 
   var SUPPORTED = new Array('ru', 'en', 'tr', 'es', 'de', 'fr', 'zh', 'hi', 'ar');
   var LANG_TO_COUNTRY = { ru: 'RU', en: 'US', tr: 'TR', es: 'ES', de: 'DE', fr: 'FR', zh: 'CN', hi: 'IN', ar: 'SA' };
@@ -257,6 +258,23 @@ var PAPSdk = (function () {
       postVkScore('duelWins', w);
     }
   }
+function submitLeagueScore(boardKey, score) {
+  var s = Math.floor(score);
+  if (!boardKey || (boardKey === lastLeagueKey && s <= lastLeagueScore)) { return; }
+  var now = Date.now();
+  var wait = 2000 - (now - lastLeagueTime);
+  if (wait > 0) {
+    if (leagueRetryTimer) { clearTimeout(leagueRetryTimer); }
+    leagueRetryTimer = setTimeout(function () { leagueRetryTimer = null; submitLeagueScore(boardKey, s); }, wait + 50);
+    return;
+  }
+  lastLeagueKey = boardKey;
+  lastLeagueScore = s;
+  lastLeagueTime = now;
+  if (platform === 'vk') {
+    postVkScore(boardKey, s);
+  }
+}
 
   function fetchLeaderboard(boardName, cb) {
     if (typeof boardName === 'function') { cb = boardName; boardName = 'mainScore'; }
@@ -580,7 +598,7 @@ return {
 getPlatform: function () { return platform; },
 nowMs: nowMs, getLang: getLang, getPayload: getPayload, getAppUrl: getAppUrl,
 getSave: getSave, setSave: setSave, setStats: setStats,
-submitScore: submitScore, submitDuelWins: submitDuelWins, fetchLeaderboard: fetchLeaderboard,
+submitScore: submitScore, submitDuelWins: submitDuelWins, submitLeagueScore: submitLeagueScore, fetchLeaderboard: fetchLeaderboard,
 purchase: purchase, consumePending: consumePending,
 loadingReady: loadingReady, gameplayStart: gameplayStart, gameplayStop: gameplayStop,
 showBanner: showBanner, hideBanner: hideBanner,
