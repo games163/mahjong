@@ -307,8 +307,10 @@ function submitLeagueScore(boardKey, score) {
           .catch(function () { cb(null); });
         return;
       } catch (e) {}
-    } else if (platform === 'vk' && VK_WORKER_URL && typeof fetch === 'function') {
-      var myUid = String(vkParams.vk_user_id || '');
+        } else if (platform === 'vk' && VK_WORKER_URL && typeof fetch === 'function') {
+      var rawId = String(vkParams.vk_user_id || vkParams.logged_user_id || '');
+      var isOkEnv = !!(vkParams.ok_api_server || (vkParams.vk_platform && vkParams.vk_platform.indexOf('ok_') === 0));
+      var myPrefixedUid = rawId ? ((isOkEnv ? 'ok_' : 'vk_') + rawId) : '';
       fetch(VK_WORKER_URL + '/lb/top?board=' + encodeURIComponent(targetBoard))
         .then(function (r) { return r.json(); })
         .then(function (data) {
@@ -316,14 +318,16 @@ function submitLeagueScore(boardKey, score) {
           var outVk = new Array();
           for (var j = 0; j < data.entries.length; j++) {
             var it = data.entries[j];
+            var entryUid = String(it.uid || '');
             outVk.push({
               rank: j + 1,
               name: it.name || '',
               score: it.score || 0,
               country: it.country || 'RU',
-              me: myUid && String(it.uid) === myUid
+              me: myPrefixedUid && (entryUid === myPrefixedUid || entryUid === rawId)
             });
           }
+
           cb(outVk);
         })
         .catch(function () { cb(null); });
