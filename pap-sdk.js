@@ -116,11 +116,16 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
           return url;
         }
       } catch (e) {}
-    } else if (platform === 'vk' && vkParams.vk_app_id) {
-      var vkUrl = 'https://vk.' + 'com/app' + vkParams.vk_app_id;
+     } else if (platform === 'vk' && vkParams.vk_app_id) {
+      var refStr = (typeof document !== 'undefined' && document.referrer) || '';
+      var isOkHost = !!(vkParams.ok_api_server || refStr.indexOf('ok.ru') !== -1 || refStr.indexOf('odnoklassniki.') !== -1);
+      var vkUrl = isOkHost
+        ? ('https://ok.' + 'ru/game/' + vkParams.vk_app_id)
+        : ('https://vk.' + 'com/app' + vkParams.vk_app_id);
       if (payloadStr) { vkUrl += '#duel=' + encodeURIComponent(payloadStr); }
       return vkUrl;
     }
+
     var base = (typeof window !== 'undefined' && window.location) ? window.location.href.split('#')[0].split('?')[0] : '';
     return payloadStr ? (base + '#duel=' + encodeURIComponent(payloadStr)) : base;
   }
