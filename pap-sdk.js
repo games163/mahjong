@@ -1,4 +1,4 @@
-/* pap-sdk.js — P-001 «Маджонг+» | Версия: 20.0 (Мультиплатформа: Яндекс Игры + Единый SDK VK Bridge для ВК/ОК/Дзен) */
+/* pap-sdk.js — P-001 «Маджонг+» | Версия: 21.0 (Мультиплатформа: Яндекс Игры + Единый SDK VK Bridge для ВК/ОК/Дзен) */
 'use strict';
 var PAPSdk = (function () {
   var platform = 'none'; // 'yandex' | 'vk' | 'none'
@@ -560,9 +560,26 @@ return;
 } catch (e) {}
 if (cb) { cb(false); }
 }
-  function showShareDialog(linkUrl, cb) {
+   function showShareDialog(linkUrl, cb) {
     if (platform === 'vk' && vk) {
-      vk.send('VKWebAppShare', { link: linkUrl || getAppUrl('') })
+      var targetUrl = linkUrl || getAppUrl('');
+      if (isOdnoklassnikiEnv()) {
+        vk.send('VKWebAppShowWallPostBox', {
+          message: 'Маджонг+ — сыграй со мной! ' + targetUrl,
+          attachments: targetUrl
+        })
+          .then(function (r) {
+            var shared = !!(r && (r.post_id || r.result));
+            if (cb) { cb(shared); }
+          })
+          .catch(function () {
+            vk.send('VKWebAppShare', { link: 'https://ok.' + 'ru/game/512005250667' })
+              .then(function (r2) { if (cb) { cb(!!(r2 && r2.result)); } })
+              .catch(function () { if (cb) { cb(false); } });
+          });
+        return true;
+      }
+      vk.send('VKWebAppShare', { link: targetUrl })
         .then(function (r) {
           var shared = !!(r && (r.result || r.type === 'message' || r.type === 'post' || r.type === 'story'));
           if (cb) { cb(shared); }
@@ -573,6 +590,7 @@ if (cb) { cb(false); }
     if (cb) { cb(false); }
     return false;
   }
+
 
 function showRewarded(cb) {
 if (platform === 'yandex') {
