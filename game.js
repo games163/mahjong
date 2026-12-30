@@ -302,6 +302,7 @@ function pumpToastQueue() {
 }
 
 }
+}
 function playSfx(kind, combo) {
 var st = save && save.get();
 if (st && st.settings && !st.settings.sound) { return; }
