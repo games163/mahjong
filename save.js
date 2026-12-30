@@ -239,7 +239,16 @@ var PAPSave = (function () {
         if (!isNaN(fs) && fs >= 0 && fs < codes.length) { fog.push(fs); }
       }
     }
-    return {
+	
+	    var ice = new Array();
+    if (Array.isArray(r.iceSlots)) {
+      for (var ic = 0; ic < r.iceSlots.length; ic++) {
+        var is = parseInt(r.iceSlots[ic], 10);
+        if (!isNaN(is) && is >= 0 && is < codes.length) { ice.push(is); }
+      }
+    }
+
+       return {
       mode: r.mode,
       level: clampInt(r.level, 0, 99999, 0),
       formIdx: clampInt(r.formIdx, 0, 20, 0),
@@ -247,7 +256,9 @@ var PAPSave = (function () {
       codes: out,
       goldCodes: gold,
       fogSlots: fog,
+      iceSlots: ice,
       hintsUsed: clampInt(r.hintsUsed, 0, 99, 0),
+
       elapsedMs: clampInt(r.elapsedMs, 0, 86400000, 0),
       difficulty: clampInt(r.difficulty, 0, 2, 1)
     };
