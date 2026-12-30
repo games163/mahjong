@@ -1,4 +1,4 @@
-/* game.js — P-001 «Маджонг+» | Версия: 19.0 (Дивизион лиги, виджет копилки, каскад костей, индикатор 1 хода, мини-пирамида, честные дуэли, ледяной Мастер) */
+/* game.js — P-001 «Маджонг+» | Версия: 22.0 (Дивизион лиги, виджет копилки, каскад костей, индикатор 1 хода, мини-пирамида, честные дуэли, ледяной Мастер) */
 'use strict';
 var PAPGame = (function () {
   var host = null, bridge = null, bus = null, save = null, CFG = null;
@@ -266,35 +266,41 @@ var st = save && save.get();
 if (!st || !st.settings || !st.settings.highlightFree) { return false; }
 return roundDiffCfg().id !== 'master';
 }
+function getToastDurationMs(txt) {
+  var len = String(txt || '').length;
+  return Math.max(5500, Math.min(8000, 3500 + len * 70));
+}
 function showToast(txt, delayAllowed) {
-if (!txt) { return; }
-if (delayAllowed && modal !== null) {
-if (toastQueue.indexOf(txt) === -1 && toastQueue.length < 4) {
-toastQueue.push(txt);
-}
-return;
-}
-var now = Date.now();
-if (now < toastUntil && toastMsg && toastMsg !== txt) {
-if (toastQueue.indexOf(txt) === -1 && toastQueue.length < 4) {
-toastQueue.push(txt);
-}
-return;
-}
-toastMsg = txt;
-toastUntil = now + 2300;
-dirty = true;
-animActive = true;
+  if (!txt) { return; }
+  if (delayAllowed && modal !== null) {
+    if (toastQueue.indexOf(txt) === -1 && toastQueue.length < 4) {
+      toastQueue.push(txt);
+    }
+    return;
+  }
+  var now = Date.now();
+  if (now < toastUntil && toastMsg && toastMsg !== txt) {
+    if (toastQueue.indexOf(txt) === -1 && toastQueue.length < 4) {
+      toastQueue.push(txt);
+    }
+    return;
+  }
+  toastMsg = txt;
+  toastUntil = now + getToastDurationMs(txt);
+  dirty = true;
+  animActive = true;
 }
 function pumpToastQueue() {
-if (modal !== null) { return; }
-var now = Date.now();
-if (now >= toastUntil && toastQueue.length > 0) {
-toastMsg = toastQueue.shift();
-toastUntil = now + 2300;
-dirty = true;
-animActive = true;
+  if (modal !== null) { return; }
+  var now = Date.now();
+  if (now >= toastUntil && toastQueue.length > 0) {
+    toastMsg = toastQueue.shift();
+    toastUntil = now + getToastDurationMs(toastMsg);
+    dirty = true;
+    animActive = true;
+  }
 }
+
 }
 function playSfx(kind, combo) {
 var st = save && save.get();
