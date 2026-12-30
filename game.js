@@ -1832,7 +1832,7 @@ var daysDone = Object.keys(st.calendar.days).length;
 var seasonMult = isSeasonActive() ? 2 : 1;
 if (daysDone === 7 || daysDone === 14 || daysDone === 21 || daysDone === 28) {
 st.calendar.cups = (st.calendar.cups || 0) + 1;
-addCoins(250 * seasonMult);
+addCoins(120 * seasonMult);
 if (daysDone === 14) { st.inv.magnet = (st.inv.magnet || 0) + 1; }
 if (daysDone === 21) { st.inv.lantern = (st.inv.lantern || 0) + 1; }
 }
