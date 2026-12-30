@@ -1,4 +1,4 @@
-/* pap-sdk.js — P-001 «Маджонг+» | Версия: 18.0 (Мультиплатформа: Яндекс Игры + Единый SDK VK Bridge для ВК/ОК/Дзен) */
+/* pap-sdk.js — P-001 «Маджонг+» | Версия: 19.0 (Мультиплатформа: Яндекс Игры + Единый SDK VK Bridge для ВК/ОК/Дзен) */
 'use strict';
 var PAPSdk = (function () {
   var platform = 'none'; // 'yandex' | 'vk' | 'none'
@@ -104,15 +104,19 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
     return '';
   }
 
-  function isOdnoklassnikiEnv() {
+    function isOdnoklassnikiEnv() {
     try {
       var refStr = (typeof document !== 'undefined' && document.referrer) || '';
       var hrefStr = (typeof window !== 'undefined' && window.location && window.location.href) || '';
       var plat = String(vkParams.vk_platform || '');
+      var client = String(vkParams.vk_client || '');
       return !!(
+        client === 'ok' ||
         vkParams.ok_api_server ||
         vkParams.api_server ||
-        plat.indexOf('ok_') === 0 ||
+        vkParams.ok_session_key ||
+        vkParams.logged_user_id ||
+        plat.indexOf('ok') !== -1 ||
         refStr.indexOf('ok.ru') !== -1 ||
         refStr.indexOf('odnoklassniki.') !== -1 ||
         hrefStr.indexOf('ok.ru') !== -1 ||
@@ -133,11 +137,11 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
           return url;
         }
       } catch (e) {}
-    } else if (platform === 'vk' && vkParams.vk_app_id) {
+    } else if (platform === 'vk') {
       var isOk = isOdnoklassnikiEnv();
       var vkUrl = isOk
         ? ('https://ok.' + 'ru/game/512005250667')
-        : ('https://vk.' + 'com/app' + vkParams.vk_app_id);
+        : ('https://vk.' + 'com/app' + (vkParams.vk_app_id || '54999757'));
       if (payloadStr) { vkUrl += '#duel=' + encodeURIComponent(payloadStr); }
       return vkUrl;
     }
@@ -145,7 +149,6 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
     var base = (typeof window !== 'undefined' && window.location) ? window.location.href.split('#')[0].split('?')[0] : '';
     return payloadStr ? (base + '#duel=' + encodeURIComponent(payloadStr)) : base;
   }
-
 
 
   function calcSaveWeight(obj) {
@@ -326,8 +329,9 @@ function submitLeagueScore(boardKey, score) {
       } catch (e) {}
         } else if (platform === 'vk' && VK_WORKER_URL && typeof fetch === 'function') {
       var rawId = String(vkParams.vk_user_id || vkParams.logged_user_id || '');
-      var isOkEnv = !!(vkParams.ok_api_server || (vkParams.vk_platform && vkParams.vk_platform.indexOf('ok_') === 0));
+      var isOkEnv = isOdnoklassnikiEnv();
       var myPrefixedUid = rawId ? ((isOkEnv ? 'ok_' : 'vk_') + rawId) : '';
+
       fetch(VK_WORKER_URL + '/lb/top?board=' + encodeURIComponent(targetBoard))
         .then(function (r) { return r.json(); })
         .then(function (data) {
@@ -708,10 +712,18 @@ return Promise.all(new Array(p1, p3)).then(function () { return api(); });
           }
         }).catch(function () {});
         var pHash = vk.send('VKWebAppGetLaunchParams').then(function (lp) {
-          if (lp && lp.vk_ref && String(lp.vk_ref).indexOf('duel_') === 0) {
-            vkLocationHash = String(lp.vk_ref).slice(5);
+          if (lp && typeof lp === 'object') {
+            for (var k in lp) {
+              if (Object.prototype.hasOwnProperty.call(lp, k) && lp[k] !== undefined && lp[k] !== null) {
+                vkParams[k] = String(lp[k]);
+              }
+            }
+            if (lp.vk_ref && String(lp.vk_ref).indexOf('duel_') === 0) {
+              vkLocationHash = String(lp.vk_ref).slice(5);
+            }
           }
         }).catch(function () {});
+
         var pStore = vk.send('VKWebAppStorageGet', { keys: [KEY, KEY + '_2'] }).then(function (res) {
           if (res && Array.isArray(res.keys)) {
             var part1 = '', part2 = '';
