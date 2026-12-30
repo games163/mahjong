@@ -35,15 +35,16 @@ var PAPGame = (function () {
   ];
 
   var WHEEL_PRIZES = [
-    { type: 'coins',   val: 30,  label: '+30',      color: '#2563eb', weight: 22 },
+    { type: 'coins',   val: 20,  label: '+20',      color: '#2563eb', weight: 22 },
     { type: 'hint',    val: 1,   labelKey: 'w_hint',color: '#059669', weight: 10 },
-    { type: 'coins',   val: 55,  label: '+55',      color: '#d97706', weight: 18 },
+    { type: 'coins',   val: 35,  label: '+35',      color: '#d97706', weight: 18 },
     { type: 'shuffle', val: 1,   labelKey: 'w_mix', color: '#7c3aed', weight: 9 },
-    { type: 'coins',   val: 90,  label: '+90',      color: '#0284c7', weight: 15 },
+    { type: 'coins',   val: 55,  label: '+55',      color: '#0284c7', weight: 15 },
     { type: 'magnet',  val: 1,   labelKey: 'w_magnet',color: '#be185d', weight: 6 },
-    { type: 'coins',   val: 140, label: '+140',     color: '#b45309', weight: 13 },
-    { type: 'coins',   val: 250, label: '+250',     color: '#dc2626', weight: 7 }
+    { type: 'coins',   val: 85,  label: '+85',      color: '#b45309', weight: 13 },
+    { type: 'coins',   val: 150, label: '+150',     color: '#dc2626', weight: 7 }
   ];
+
 
   var LEAGUES = [
     { name: 'I Bronze',     color: '#cd7f32', base: 500 },
@@ -60,23 +61,23 @@ var DUEL_FORMATIONS = new Array(2, 5, 7, 11);
 
 
   var ACH_BRANCHES = [
-    { id: 'levels', titleKey: 'ach_b_lvl',    val: function (st) { return st.maxLevel; },               tiers: new Array(1, 10, 50, 200, 500, 1500, 5000),            rewards: new Array(50, 120, 300, 800, 1800, 3500, 7500) },
-    { id: 'pairs',  titleKey: 'ach_b_pairs',  val: function (st) { return st.stats.totalPairs; },       tiers: new Array(100, 1000, 5000, 25000, 75000, 200000, 500000), rewards: new Array(50, 150, 400, 1000, 2200, 4500, 9000) },
-    { id: 'combo',  titleKey: 'ach_b_combo',  val: function (st) { return st.stats.bestCombo; },        tiers: new Array(4, 6, 8, 10, 12, 15, 20),                       rewards: new Array(60, 140, 320, 750, 1500, 2800, 5500) },
-    { id: 'stars',  titleKey: 'ach_b_stars',  val: function (st) { return totalStarsCount(st); },       tiers: new Array(15, 60, 180, 450, 1200, 3000, 9000),             rewards: new Array(70, 180, 450, 1100, 2400, 4800, 9500) },
-    { id: 'streak', titleKey: 'ach_b_streak', val: function (st) { return st.daily.streak; },           tiers: new Array(3, 7, 30, 90, 180, 365, 1000),                  rewards: new Array(80, 220, 650, 1600, 3500, 7000, 14000) },
-    { id: 'gold',   titleKey: 'ach_b_gold',   val: function (st) { return st.stats.goldPairs; },        tiers: new Array(5, 25, 100, 300, 800, 2000, 5000),              rewards: new Array(70, 180, 450, 1100, 2400, 4800, 9500) },
-    { id: 'nohint', titleKey: 'ach_b_clean',  val: function (st) { return st.stats.noHintWins; },       tiers: new Array(1, 10, 50, 150, 400, 1000, 3000),               rewards: new Array(60, 150, 400, 1000, 2200, 4200, 8500) },
-    { id: 'master', titleKey: 'ach_b_master', val: function (st) { return st.stats.masterWins; },       tiers: new Array(1, 5, 20, 60, 150, 400, 1000),                  rewards: new Array(90, 250, 650, 1600, 3400, 6500, 12000) },
-    { id: 'cups',   titleKey: 'ach_b_cups',   val: function (st) { return st.calendar.cups || 0; },     tiers: new Array(1, 3, 6, 12, 20, 32, 48),                       rewards: new Array(120, 350, 900, 2200, 4500, 8500, 15000) },
-    { id: 'shop',   titleKey: 'ach_b_shop',   val: function (st) { return Math.max(0, (st.owned.styles.length - 1)) + Math.max(0, (st.owned.themes.length - 1)) + Math.max(0, (st.owned.iconSets.length - 1)); }, tiers: new Array(2, 5, 10, 15, 20, 24, 28), rewards: new Array(90, 220, 550, 1300, 2800, 5200, 9000) },
+    { id: 'levels', titleKey: 'ach_b_lvl',    val: function (st) { return st.maxLevel; },               tiers: new Array(1, 10, 50, 200, 500, 1500, 5000),            rewards: new Array(25, 70, 180, 450, 1000, 2000, 4500) },
+    { id: 'pairs',  titleKey: 'ach_b_pairs',  val: function (st) { return st.stats.totalPairs; },       tiers: new Array(150, 1000, 5000, 25000, 75000, 200000, 500000), rewards: new Array(25, 80, 220, 550, 1200, 2500, 5000) },
+    { id: 'combo',  titleKey: 'ach_b_combo',  val: function (st) { return st.stats.bestCombo; },        tiers: new Array(5, 8, 12, 16, 22, 30, 40),                      rewards: new Array(25, 60, 140, 300, 650, 1400, 3000) },
+    { id: 'stars',  titleKey: 'ach_b_stars',  val: function (st) { return totalStarsCount(st); },       tiers: new Array(15, 60, 180, 450, 1200, 3000, 9000),             rewards: new Array(35, 90, 240, 600, 1300, 2600, 5200) },
+    { id: 'streak', titleKey: 'ach_b_streak', val: function (st) { return st.daily.streak; },           tiers: new Array(3, 7, 30, 90, 180, 365, 1000),                  rewards: new Array(40, 120, 350, 900, 1900, 3800, 7500) },
+    { id: 'gold',   titleKey: 'ach_b_gold',   val: function (st) { return st.stats.goldPairs; },        tiers: new Array(5, 25, 100, 300, 800, 2000, 5000),              rewards: new Array(30, 90, 240, 600, 1300, 2600, 5200) },
+    { id: 'nohint', titleKey: 'ach_b_clean',  val: function (st) { return st.stats.noHintWins; },       tiers: new Array(1, 10, 50, 150, 400, 1000, 3000),               rewards: new Array(25, 80, 220, 550, 1200, 2400, 4800) },
+    { id: 'master', titleKey: 'ach_b_master', val: function (st) { return st.stats.masterWins; },       tiers: new Array(1, 5, 20, 60, 150, 400, 1000),                  rewards: new Array(45, 130, 350, 850, 1800, 3500, 6500) },
+    { id: 'cups',   titleKey: 'ach_b_cups',   val: function (st) { return st.calendar.cups || 0; },     tiers: new Array(1, 3, 6, 12, 20, 32, 48),                       rewards: new Array(60, 180, 450, 1100, 2300, 4500, 8000) },
+    { id: 'shop',   titleKey: 'ach_b_shop',   val: function (st) { return Math.max(0, (st.owned.styles.length - 1)) + Math.max(0, (st.owned.themes.length - 1)) + Math.max(0, (st.owned.iconSets.length - 1)); }, tiers: new Array(2, 5, 10, 15, 20, 24, 28), rewards: new Array(40, 110, 280, 700, 1500, 2800, 5000) },
+    { id: 'zen',    titleKey: 'ach_b_zen',    val: function (st) { return st.stats.zenWins; },          tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(25, 65, 160, 400, 850, 1700, 3500) },
+    { id: 'wheel',  titleKey: 'ach_b_wheel',  val: function (st) { return st.stats.wheelSpins; },       tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(25, 65, 160, 400, 850, 1700, 3500) },
+    { id: 'boost',  titleKey: 'ach_b_boost',  val: function (st) { return st.stats.boostersUsed; },     tiers: new Array(3, 15, 50, 150, 400, 1000, 2500),               rewards: new Array(25, 75, 200, 480, 1050, 2000, 4000) },
+    { id: 'star3',  titleKey: 'ach_b_3star',  val: function (st) { return st.stats.threeStarLevels; },  tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(30, 90, 240, 600, 1300, 2600, 5200) },
+    { id: 'coins',  titleKey: 'ach_b_coins',  val: function (st) { return st.stats.totalCoinsEarned; }, tiers: new Array(1000, 5000, 15000, 50000, 150000, 400000, 1000000), rewards: new Array(35, 95, 240, 600, 1300, 2700, 5500) }
+  ];
 
-    { id: 'zen',    titleKey: 'ach_b_zen',    val: function (st) { return st.stats.zenWins; },          tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(50, 120, 300, 750, 1600, 3200, 6500) },
-{ id: 'wheel',  titleKey: 'ach_b_wheel',  val: function (st) { return st.stats.wheelSpins; },       tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(50, 120, 300, 750, 1600, 3200, 6500) },
-{ id: 'boost',  titleKey: 'ach_b_boost',  val: function (st) { return st.stats.boostersUsed; },     tiers: new Array(3, 15, 50, 150, 400, 1000, 2500),               rewards: new Array(60, 150, 380, 900, 2000, 3800, 7500) },
-{ id: 'star3',  titleKey: 'ach_b_3star',  val: function (st) { return st.stats.threeStarLevels; },  tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(70, 180, 450, 1100, 2400, 4800, 9500) },
-{ id: 'coins',  titleKey: 'ach_b_coins',  val: function (st) { return st.stats.totalCoinsEarned; }, tiers: new Array(1000, 5000, 15000, 50000, 150000, 400000, 1000000), rewards: new Array(70, 180, 450, 1100, 2400, 5000, 10000) }
-];
 var LANG_ITEMS = [
 { lang: 'ru', country: 'RU', native: 'Русский' },
 { lang: 'en', country: 'US', native: 'English' },
@@ -145,7 +146,7 @@ var cloudLeagueLeaderboard = null;
 var comboCount = 0;
 var maxRoundCombo = 0;
 var lastMatchTime = 0;
-var COMBO_WINDOW = 4500;
+var COMBO_WINDOW = 3200;
 var lanternUntil = 0;
 var screenShakeUntil = 0;
 var autoCompleting = false;
@@ -1240,13 +1241,15 @@ return true;
     addLeaguePoints(ptsGain);
     updateQuests(1, comboCount, 0);
 
-    var bonus = 0;
-    if (mode !== 'zen') {
-      var coinBonusMult = 1 + (dCfg.coinMult - 1) + (isHappyHour() ? 1.0 : 0);
-      var baseBonus = Math.max(1, Math.round((CFG.economy.PAIR_COIN + Math.min(comboCount - 1, 3)) * coinBonusMult));
-      bonus = isGold ? (baseBonus * 2 + 12) : baseBonus;
-      addCoins(bonus);
-    }
+  var bonus = 0;
+ if (mode !== 'zen') {
+   var coinBonusMult = 1 + (dCfg.coinMult - 1) + (isHappyHour() ? 1.0 : 0);
+   var comboExtra = comboCount >= 3 ? Math.min(comboCount - 2, 2) : 0;
+   var baseBonus = Math.max(1, Math.round((CFG.economy.PAIR_COIN + comboExtra) * coinBonusMult));
+   bonus = isGold ? (baseBonus * 2 + 6) : baseBonus;
+   addCoins(bonus);
+ }
+
     if (isGold) {
       if (isFxEnabled()) { screenShakeUntil = now + 220; }
       playSfx('buy');
@@ -1702,7 +1705,7 @@ var daysDone = Object.keys(st.calendar.days).length;
 var seasonMult = isSeasonActive() ? 2 : 1;
 if (daysDone === 7 || daysDone === 14 || daysDone === 21 || daysDone === 28) {
 st.calendar.cups = (st.calendar.cups || 0) + 1;
-reward += 250 * seasonMult;
+reward += 120 * seasonMult;
 if (daysDone === 14) { st.inv.magnet = (st.inv.magnet || 0) + 1; }
 if (daysDone === 21) { st.inv.lantern = (st.inv.lantern || 0) + 1; }
 }
@@ -1715,9 +1718,9 @@ reward += save.dailyRewardOf(prevStreak);
 st.daily.streak = prevStreak + 1;
 st.daily.prevStreakBeforeLoss = 0;
 st.daily.lastUTC = todayUTC();
-if (st.daily.streak % 7 === 0) { reward += 300; showToast(t('chest_7'), true); }
+if (st.daily.streak % 7 === 0) { reward += 150; showToast(t('chest_7'), true); }
 } else if (!alreadyDoneDay) {
-reward += 60;
+reward += 35;
 } else {
 reward += 15;
 }
