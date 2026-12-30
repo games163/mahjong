@@ -300,8 +300,8 @@ function pumpToastQueue() {
     animActive = true;
   }
 }
-
 }
+
 }
 function playSfx(kind, combo) {
 var st = save && save.get();
