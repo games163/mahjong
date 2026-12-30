@@ -1,4 +1,4 @@
-/* game.js — P-001 «Маджонг+» | Версия: 22.0 (Дивизион лиги, виджет копилки, каскад костей, индикатор 1 хода, мини-пирамида, честные дуэли, ледяной Мастер) */
+/* game.js — P-001 «Маджонг+» | Версия: 23.0 (Дивизион лиги, виджет копилки, каскад костей, индикатор 1 хода, мини-пирамида, честные дуэли, ледяной Мастер) */
 'use strict';
 var PAPGame = (function () {
   var host = null, bridge = null, bus = null, save = null, CFG = null;
@@ -1618,9 +1618,9 @@ st.duel.wins = (st.duel.wins || 0) + 1;
 st.duel.streak = (st.duel.streak || 0) + 1;
 st.duel.rating = (st.duel.rating || 1000) + 25;
 }
-var stepBonus = CFG.economy.DUEL_STREAK_STEP || 25;
-var streakExtra = isFirstTimeCode ? Math.min(150, Math.max(0, (st.duel.streak - 1) * stepBonus)) : 0;
-reward = (CFG.economy.DUEL_WIN_COINS || 150) + streakExtra;
+var stepBonus = CFG.economy.DUEL_STREAK_STEP || 15;
+var streakExtra = isFirstTimeCode ? Math.min(60, Math.max(0, (st.duel.streak - 1) * stepBonus)) : 0;
+reward = (CFG.economy.DUEL_WIN_COINS || 90) + streakExtra;
 stats.totalScore += CFG.economy.DUEL_WIN_PTS;
 addLeaguePoints(CFG.economy.DUEL_WIN_PTS);
 } else {
@@ -1629,8 +1629,9 @@ var isQualifying = (st.duel.gamesPlayed <= 3);
 if (!isQualifying) {
 st.duel.rating = Math.max(100, (st.duel.rating || 1000) - 10);
 }
-reward = isQualifying ? 50 : 35;
+reward = isQualifying ? 20 : 15;
 }
+
 if (bridge && typeof bridge.submitScore === 'function') { bridge.submitScore(stats.totalScore); }
 if (!isOpenSet && playerWon && isFirstTimeCode && bridge && typeof bridge.submitDuelWins === 'function') {
 bridge.submitDuelWins(st.duel.wins || 1);
@@ -1821,7 +1822,7 @@ setAdBusy(false);
 if (!success) { return; }
 trackMetrikaGoal('ad_rewarded_ok');
 st.calendar.days[missed.key] = true;
-addCoins(60);
+addCoins(35);
 if (missed.key === yesterdayUTC() && st.daily.streak === 0 && st.daily.prevStreakBeforeLoss > 0) {
 st.daily.streak = st.daily.prevStreakBeforeLoss;
 st.daily.prevStreakBeforeLoss = 0;
@@ -1833,6 +1834,7 @@ var seasonMult = isSeasonActive() ? 2 : 1;
 if (daysDone === 7 || daysDone === 14 || daysDone === 21 || daysDone === 28) {
 st.calendar.cups = (st.calendar.cups || 0) + 1;
 addCoins(120 * seasonMult);
+
 if (daysDone === 14) { st.inv.magnet = (st.inv.magnet || 0) + 1; }
 if (daysDone === 21) { st.inv.lantern = (st.inv.lantern || 0) + 1; }
 }
@@ -3074,11 +3076,12 @@ fontSize: 15
 }
 var chestY = topY + cardH - 166;
 var chests = [
-{ days: 7,  prize: '+250 & 🏆', icon: '🎁' },
-{ days: 14, prize: '+250 & 🧲', icon: '🎁' },
-{ days: 21, prize: '+250 & 🏮', icon: '🎁' },
-{ days: 28, prize: '+250 & 🏆', icon: '👑' }
+{ days: 7,  prize: '+120 & 🏆', icon: '🎁' },
+{ days: 14, prize: '+120 & 🧲', icon: '🎁' },
+{ days: 21, prize: '+120 & 🏮', icon: '🎁' },
+{ days: 28, prize: '+120 & 🏆', icon: '👑' }
 ];
+
 var rowW = cardW - 44;
 var cx0 = cx - rowW / 2;
 var cw = Math.floor((rowW - 24) / 4);
