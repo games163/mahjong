@@ -655,16 +655,27 @@ if (Array.isArray(list)) { pendingPurchases = list; }
 return Promise.all(new Array(p1, p3)).then(function () { return api(); });
 }).catch(function () { return api(); });
 }
+    function resolveVkBridge() {
+    var b = window.vkBridge || (window.vk && window.vk.Bridge);
+    if (b && typeof b.send !== 'function' && b.default && typeof b.default.send === 'function') {
+      b = b.default;
+    }
+    return (b && typeof b.send === 'function') ? b : null;
+  }
+
   function initVK() {
     platform = 'vk';
-    vk = window.vkBridge;
+    vk = resolveVkBridge();
+    if (!vk) { return Promise.resolve(api()); }
     vkParams = parseQueryParams();
     try {
-      vk.subscribe(function (e) {
-        if (e && e.detail && e.detail.type === 'VKWebAppLocationChanged' && e.detail.data && e.detail.data.location) {
-          vkLocationHash = String(e.detail.data.location);
-        }
-      });
+      if (typeof vk.subscribe === 'function') {
+        vk.subscribe(function (e) {
+          if (e && e.detail && e.detail.type === 'VKWebAppLocationChanged' && e.detail.data && e.detail.data.location) {
+            vkLocationHash = String(e.detail.data.location);
+          }
+        });
+      }
     } catch (e) {}
     return vk.send('VKWebAppInit')
       .then(function () {
@@ -696,11 +707,12 @@ return Promise.all(new Array(p1, p3)).then(function () { return api(); });
       .catch(function () { return api(); });
   }
 
-function init() {
-if (typeof window === 'undefined') { return Promise.resolve(api()); }
-if (window.YaGames) { return initYandex(); }
-if (window.vkBridge) { return initVK(); }
-return Promise.resolve(api());
-}
+  function init() {
+    if (typeof window === 'undefined') { return Promise.resolve(api()); }
+    if (window.YaGames) { return initYandex(); }
+    if (resolveVkBridge()) { return initVK(); }
+    return Promise.resolve(api());
+  }
+
 return { init: init };
 })();
