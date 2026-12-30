@@ -60,23 +60,24 @@ var DUEL_FORMATIONS = new Array(2, 5, 7, 11);
 
 
 
-  var ACH_BRANCHES = [
-    { id: 'levels', titleKey: 'ach_b_lvl',    val: function (st) { return st.maxLevel; },               tiers: new Array(1, 10, 50, 200, 500, 1500, 5000),            rewards: new Array(25, 70, 180, 450, 1000, 2000, 4500) },
-    { id: 'pairs',  titleKey: 'ach_b_pairs',  val: function (st) { return st.stats.totalPairs; },       tiers: new Array(150, 1000, 5000, 25000, 75000, 200000, 500000), rewards: new Array(25, 80, 220, 550, 1200, 2500, 5000) },
-    { id: 'combo',  titleKey: 'ach_b_combo',  val: function (st) { return st.stats.bestCombo; },        tiers: new Array(5, 8, 12, 16, 22, 30, 40),                      rewards: new Array(25, 60, 140, 300, 650, 1400, 3000) },
-    { id: 'stars',  titleKey: 'ach_b_stars',  val: function (st) { return totalStarsCount(st); },       tiers: new Array(15, 60, 180, 450, 1200, 3000, 9000),             rewards: new Array(35, 90, 240, 600, 1300, 2600, 5200) },
-    { id: 'streak', titleKey: 'ach_b_streak', val: function (st) { return st.daily.streak; },           tiers: new Array(3, 7, 30, 90, 180, 365, 1000),                  rewards: new Array(40, 120, 350, 900, 1900, 3800, 7500) },
-    { id: 'gold',   titleKey: 'ach_b_gold',   val: function (st) { return st.stats.goldPairs; },        tiers: new Array(5, 25, 100, 300, 800, 2000, 5000),              rewards: new Array(30, 90, 240, 600, 1300, 2600, 5200) },
-    { id: 'nohint', titleKey: 'ach_b_clean',  val: function (st) { return st.stats.noHintWins; },       tiers: new Array(1, 10, 50, 150, 400, 1000, 3000),               rewards: new Array(25, 80, 220, 550, 1200, 2400, 4800) },
-    { id: 'master', titleKey: 'ach_b_master', val: function (st) { return st.stats.masterWins; },       tiers: new Array(1, 5, 20, 60, 150, 400, 1000),                  rewards: new Array(45, 130, 350, 850, 1800, 3500, 6500) },
-    { id: 'cups',   titleKey: 'ach_b_cups',   val: function (st) { return st.calendar.cups || 0; },     tiers: new Array(1, 3, 6, 12, 20, 32, 48),                       rewards: new Array(60, 180, 450, 1100, 2300, 4500, 8000) },
-    { id: 'shop',   titleKey: 'ach_b_shop',   val: function (st) { return Math.max(0, (st.owned.styles.length - 1)) + Math.max(0, (st.owned.themes.length - 1)) + Math.max(0, (st.owned.iconSets.length - 1)); }, tiers: new Array(2, 5, 10, 15, 20, 24, 28), rewards: new Array(40, 110, 280, 700, 1500, 2800, 5000) },
-    { id: 'zen',    titleKey: 'ach_b_zen',    val: function (st) { return st.stats.zenWins; },          tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(25, 65, 160, 400, 850, 1700, 3500) },
-    { id: 'wheel',  titleKey: 'ach_b_wheel',  val: function (st) { return st.stats.wheelSpins; },       tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(25, 65, 160, 400, 850, 1700, 3500) },
-    { id: 'boost',  titleKey: 'ach_b_boost',  val: function (st) { return st.stats.boostersUsed; },     tiers: new Array(3, 15, 50, 150, 400, 1000, 2500),               rewards: new Array(25, 75, 200, 480, 1050, 2000, 4000) },
-    { id: 'star3',  titleKey: 'ach_b_3star',  val: function (st) { return st.stats.threeStarLevels; },  tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(30, 90, 240, 600, 1300, 2600, 5200) },
-    { id: 'coins',  titleKey: 'ach_b_coins',  val: function (st) { return st.stats.totalCoinsEarned; }, tiers: new Array(1000, 5000, 15000, 50000, 150000, 400000, 1000000), rewards: new Array(35, 95, 240, 600, 1300, 2700, 5500) }
+    var ACH_BRANCHES = [
+    { id: 'levels', titleKey: 'ach_b_lvl',    descKey: 'ach_d_lvl',    val: function (st) { return st.maxLevel; },               tiers: new Array(1, 10, 50, 200, 500, 1500, 5000),            rewards: new Array(25, 70, 180, 450, 1000, 2000, 4500) },
+    { id: 'pairs',  titleKey: 'ach_b_pairs',  descKey: 'ach_d_pairs',  val: function (st) { return st.stats.totalPairs; },       tiers: new Array(150, 1000, 5000, 25000, 75000, 200000, 500000), rewards: new Array(25, 80, 220, 550, 1200, 2500, 5000) },
+    { id: 'combo',  titleKey: 'ach_b_combo',  descKey: 'ach_d_combo',  val: function (st) { return st.stats.bestCombo; },        tiers: new Array(5, 8, 12, 16, 22, 30, 40),                      rewards: new Array(25, 60, 140, 300, 650, 1400, 3000) },
+    { id: 'stars',  titleKey: 'ach_b_stars',  descKey: 'ach_d_stars',  val: function (st) { return totalStarsCount(st); },       tiers: new Array(15, 60, 180, 450, 1200, 3000, 9000),             rewards: new Array(35, 90, 240, 600, 1300, 2600, 5200) },
+    { id: 'streak', titleKey: 'ach_b_streak', descKey: 'ach_d_streak', val: function (st) { return st.daily.streak; },           tiers: new Array(3, 7, 30, 90, 180, 365, 1000),                  rewards: new Array(40, 120, 350, 900, 1900, 3800, 7500) },
+    { id: 'gold',   titleKey: 'ach_b_gold',   descKey: 'ach_d_gold',   val: function (st) { return st.stats.goldPairs; },        tiers: new Array(5, 25, 100, 300, 800, 2000, 5000),              rewards: new Array(30, 90, 240, 600, 1300, 2600, 5200) },
+    { id: 'nohint', titleKey: 'ach_b_clean',  descKey: 'ach_d_clean',  val: function (st) { return st.stats.noHintWins; },       tiers: new Array(1, 10, 50, 150, 400, 1000, 3000),               rewards: new Array(25, 80, 220, 550, 1200, 2400, 4800) },
+    { id: 'master', titleKey: 'ach_b_master', descKey: 'ach_d_master', val: function (st) { return st.stats.masterWins; },       tiers: new Array(1, 5, 20, 60, 150, 400, 1000),                  rewards: new Array(45, 130, 350, 850, 1800, 3500, 6500) },
+    { id: 'cups',   titleKey: 'ach_b_cups',   descKey: 'ach_d_cups',   val: function (st) { return st.calendar.cups || 0; },     tiers: new Array(1, 3, 6, 12, 20, 32, 48),                       rewards: new Array(60, 180, 450, 1100, 2300, 4500, 8000) },
+    { id: 'shop',   titleKey: 'ach_b_shop',   descKey: 'ach_d_shop',   val: function (st) { return Math.max(0, (st.owned.styles.length - 1)) + Math.max(0, (st.owned.themes.length - 1)) + Math.max(0, (st.owned.iconSets.length - 1)); }, tiers: new Array(2, 5, 10, 15, 20, 24, 28), rewards: new Array(40, 110, 280, 700, 1500, 2800, 5000) },
+    { id: 'zen',    titleKey: 'ach_b_zen',    descKey: 'ach_d_zen',    val: function (st) { return st.stats.zenWins; },          tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(25, 65, 160, 400, 850, 1700, 3500) },
+    { id: 'wheel',  titleKey: 'ach_b_wheel',  descKey: 'ach_d_wheel',  val: function (st) { return st.stats.wheelSpins; },       tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(25, 65, 160, 400, 850, 1700, 3500) },
+    { id: 'boost',  titleKey: 'ach_b_boost',  descKey: 'ach_d_boost',  val: function (st) { return st.stats.boostersUsed; },     tiers: new Array(3, 15, 50, 150, 400, 1000, 2500),               rewards: new Array(25, 75, 200, 480, 1050, 2000, 4000) },
+    { id: 'star3',  titleKey: 'ach_b_3star',  descKey: 'ach_d_3star',  val: function (st) { return st.stats.threeStarLevels; },  tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(30, 90, 240, 600, 1300, 2600, 5200) },
+    { id: 'coins',  titleKey: 'ach_b_coins',  descKey: 'ach_d_coins',  val: function (st) { return st.stats.totalCoinsEarned; }, tiers: new Array(1000, 5000, 15000, 50000, 150000, 400000, 1000000), rewards: new Array(35, 95, 240, 600, 1300, 2700, 5500) }
   ];
+
 
 var LANG_ITEMS = [
 { lang: 'ru', country: 'RU', native: 'Русский' },
@@ -1125,12 +1126,16 @@ var p1 = findHintPair();
 if (p1) { hintPair = p1; hintUntil = Date.now() + 60000; }
 showToast(t('tut_step1'));
 } else if (goldCodes.length > 0 && !st.tutGoldShown) {
-st.tutGoldShown = true;
-showToast(t('ux_tut_gold'));
+  st.tutGoldShown = true;
+  showToast(t('ux_tut_gold'));
 } else if (fogSlots.length > 0 && !st.tutFogShown) {
-st.tutFogShown = true;
-showToast(t('ux_tut_fog'));
+  st.tutFogShown = true;
+  showToast(t('ux_tut_fog'));
+} else if (iceSlots.length > 0 && !st.tutIceShown) {
+  st.tutIceShown = true;
+  showToast(t('ux_tut_ice'));
 }
+
 if (mode === 'level' && level > (st.levelEntered || 0)) {
 st.levelEntered = level;
 trackMetrikaGoal('level_start_' + level);
@@ -2547,7 +2552,7 @@ ctx.restore();
     ctx.fillText(leftTitle, pad + 12, top + hh * 0.34, leftW - 20);
     ctx.fillStyle = isMaster ? '#fca5a5' : '#d8dee9';
     ctx.font = (isMaster ? 'bold ' : '') + '12px ' + FONT;
-    var diffBadge = isMaster ? ('🔥 ' + t(dCfg.nameKey) + ' 1.5x') : t(dCfg.nameKey);
+    var diffBadge = t(dCfg.nameKey) + (dCfg.coinMult !== 1 ? (' ' + dCfg.coinMult + 'x') : '');
     ctx.fillText(diffBadge + ' • ⏱ ' + timerTxt, pad + 12, top + hh * 0.72, leftW - 20);
 
     var hlW = v.portrait ? 56 : 68;
@@ -2568,11 +2573,12 @@ ctx.restore();
       var midX = midLeft + midW / 2;
       ctx.fillStyle = oneMoveLeft ? '#fbbf24' : '#e5e9f0';
       ctx.font = 'bold ' + (v.portrait ? 14 : 15) + 'px ' + FONT; ctx.textAlign = 'center';
-      var availTxt = isMaster ? '?' : String(availablePairsCache);
-      ctx.fillText(t('pairs') + ': ' + (remTiles / 2) + '  (' + availTxt + ')', midX, top + hh / 2 + 1, midW - 12);
+       var availTxt = isMaster ? '?' : String(availablePairsCache);
+      ctx.fillText(t('pairs') + ': ' + (remTiles / 2) + '  •  ' + t('moves') + ': ' + availTxt, midX, top + hh / 2 + 1, midW - 12);
     }
 
     ctx.fillStyle = th.card;
+
     roundRect(ctx, v.w - pad - rightW, top, rightW, hh, 12); ctx.fill();
     ctx.fillStyle = th.accent;
     ctx.font = 'bold ' + (v.portrait ? 15 : 17) + 'px ' + FONT; ctx.textAlign = 'right';
@@ -2697,7 +2703,7 @@ var piggyVal = st.piggyCoins || 0;
 var piggyMin = CFG.economy.PIGGY_MIN_OPEN || 1500;
 var piggyMax = CFG.economy.PIGGY_MAX || 4500;
 var piggyReady = piggyVal >= piggyMin;
-var piggyLbl = piggyVal >= piggyMax ? ('🐷 MAX ' + piggyMax) : ('🐷 ' + piggyVal + '/' + piggyMin);
+var piggyLbl = piggyVal >= piggyMax ? (t('ux_piggy_short') + ' MAX') : (t('ux_piggy_short') + ' ' + piggyVal + '/' + piggyMin);
 var coinBoxW = v.portrait ? 112 : 148;
 var piggyW = v.portrait ? 122 : 148;
 ctx.fillStyle = th.card;
@@ -2744,41 +2750,48 @@ var dGap = 8;
 var dStartX = cx - (dW * 3 + dGap * 2) / 2;
 var curDiff = (st.settings && typeof st.settings.difficulty === 'number') ? st.settings.difficulty : 1;
 for (var d = 0; d < CFG.difficulties.length; d++) {
-var df = CFG.difficulties[d];
-var multTxt = df.coinMult === 1 ? '1.0x' : (df.coinMult + 'x');
-buttons.push({
-id: 'diff_' + d, x: dStartX + d * (dW + dGap), y: dY, w: dW, h: 42,
-label: t(df.nameKey) + ' (' + multTxt + ')',
-color: curDiff === d ? '#d97706' : '#243447', fontSize: 13
-});
+  var df = CFG.difficulties[d];
+  var multTxt = df.coinMult === 1 ? '1.0x' : (df.coinMult + 'x');
+  buttons.push({
+    id: 'diff_' + d, x: dStartX + d * (dW + dGap), y: dY, w: dW, h: 42,
+    label: t(df.nameKey) + ' (' + multTxt + ')',
+    color: curDiff === d ? '#d97706' : '#243447', fontSize: 13
+  });
 }
+var curDiffObj = CFG.difficulties[curDiff] || CFG.difficulties[1];
+ctx.fillStyle = '#a6b3c6';
+ctx.font = '12px ' + FONT;
+ctx.textAlign = 'center';
+ctx.fillText(t('ux_diff_' + curDiffObj.id), cx, dY + 52, v.w - 32);
+
 var savedRound = (st.round && st.round.mode === 'level') ? st.round : null;
 var playLbl = t('play') + ' (' + t('level') + ' ' + (savedRound ? savedRound.level : (st.maxLevel + 1)) + ')';
 if (isHappyHour()) { playLbl += ' [2x]'; }
 var dStreak = st.daily.streak || 0;
-var todayRew = save.dailyRewardOf(dStreak) + ((dStreak + 1) % 7 === 0 ? 300 : 0);
+var todayRew = save.dailyRewardOf(dStreak) + ((dStreak + 1) % 7 === 0 ? 150 : 0);
 var dailySub = save.isDailyClaimedToday() ? (t('streak') + ': ' + dStreak) : ('+' + todayRew + ' • ' + t('streak') + ' ' + (dStreak + 1));
 var freeWheelReady = (nowMs() - (st.wheel.lastFreeMs || 0)) >= getWheelCooldownMs();
 if (v.portrait) {
-var pw = v.w - 36;
-var hw = Math.floor((pw - 10) / 2);
-var bx = 18;
-var y0 = dY + 54;
-buttons.push({ id: 'play',   x: bx,           y: y0,       w: pw, h: 64, label: playLbl, fontSize: 22 });
-buttons.push({ id: 'duel',   x: bx,           y: y0 + 74,  w: hw, h: 56, label: t('duel_btn'), subLabel: t('duel_stat') + ': ' + ((st.duel && st.duel.rating) || 1000), color: '#be185d', fontSize: 17 });
-buttons.push({ id: 'daily',  x: bx + hw + 10, y: y0 + 74,  w: hw, h: 56, label: t('daily'), subLabel: dailySub, color: save.isDailyClaimedToday() ? '#2b4c7e' : C_GREEN, fontSize: 17 });
-buttons.push({ id: 'shop',   x: bx,           y: y0 + 140, w: hw, h: 56, label: t('shop_btn'), subLabel: t('tab_yans'), color: '#8e44ad', fontSize: 17 });
-buttons.push({ id: 'wheel',  x: bx + hw + 10, y: y0 + 140, w: hw, h: 56, label: t('wheel_btn'), subLabel: freeWheelReady ? 'FREE!' : '', color: freeWheelReady ? '#d97706' : '#2b4c7e', fontSize: 17 });
-buttons.push({ id: 'levels', x: bx,           y: y0 + 206, w: hw, h: 52, label: t('levels_btn'), color: '#2b4c7e', fontSize: 16 });
-buttons.push({ id: 'zen',    x: bx + hw + 10, y: y0 + 206, w: hw, h: 52, label: t('zen'), color: '#1f7a5c', fontSize: 16 });
-buttons.push({ id: 'ach',    x: bx,           y: y0 + 268, w: hw, h: 52, label: t('ach_btn'), color: '#2b4c7e', fontSize: 16 });
-buttons.push({ id: 'top',    x: bx + hw + 10, y: y0 + 268, w: hw, h: 52, label: t('top_btn'), color: '#2b4c7e', fontSize: 16 });
-buttons.push({ id: 'shortcut', x: bx,         y: y0 + 330, w: hw, h: 42, label: t('shortcut_btn'), color: '#243447', fontSize: 14 });
-buttons.push({ id: 'rate',   x: bx + hw + 10, y: y0 + 330, w: hw, h: 42, label: t('rate_btn'), color: '#243447', fontSize: 14 });
+  var pw = v.w - 36;
+  var hw = Math.floor((pw - 10) / 2);
+  var bx = 18;
+  var y0 = dY + 66;
+  buttons.push({ id: 'play',   x: bx,           y: y0,       w: pw, h: 64, label: playLbl, fontSize: 22 });
+  buttons.push({ id: 'duel',   x: bx,           y: y0 + 74,  w: hw, h: 56, label: t('duel_btn'), subLabel: t('duel_stat') + ': ' + ((st.duel && st.duel.rating) || 1000), color: '#be185d', fontSize: 17 });
+  buttons.push({ id: 'daily',  x: bx + hw + 10, y: y0 + 74,  w: hw, h: 56, label: t('daily'), subLabel: dailySub, color: save.isDailyClaimedToday() ? '#2b4c7e' : C_GREEN, fontSize: 17 });
+  buttons.push({ id: 'shop',   x: bx,           y: y0 + 140, w: hw, h: 56, label: t('shop_btn'), subLabel: t('tab_yans'), color: '#8e44ad', fontSize: 17 });
+  buttons.push({ id: 'wheel',  x: bx + hw + 10, y: y0 + 140, w: hw, h: 56, label: t('wheel_btn'), subLabel: freeWheelReady ? 'FREE!' : '', color: freeWheelReady ? '#d97706' : '#2b4c7e', fontSize: 17 });
+  buttons.push({ id: 'levels', x: bx,           y: y0 + 206, w: hw, h: 52, label: t('levels_btn'), color: '#2b4c7e', fontSize: 16 });
+  buttons.push({ id: 'zen',    x: bx + hw + 10, y: y0 + 206, w: hw, h: 52, label: t('zen'), color: '#1f7a5c', fontSize: 16 });
+  buttons.push({ id: 'ach',    x: bx,           y: y0 + 268, w: hw, h: 52, label: t('ach_btn'), color: '#2b4c7e', fontSize: 16 });
+  buttons.push({ id: 'top',    x: bx + hw + 10, y: y0 + 268, w: hw, h: 52, label: t('top_btn'), color: '#2b4c7e', fontSize: 16 });
+  buttons.push({ id: 'shortcut', x: bx,         y: y0 + 330, w: hw, h: 42, label: t('shortcut_btn'), color: '#243447', fontSize: 14 });
+  buttons.push({ id: 'rate',   x: bx + hw + 10, y: y0 + 330, w: hw, h: 42, label: t('rate_btn'), color: '#243447', fontSize: 14 });
 } else {
-var cw = 212, ch = 58, gapL = 12;
-var gx = cx - (cw * 3 + gapL * 2) / 2;
-var y0L = dY + 54;
+  var cw = 212, ch = 58, gapL = 12;
+  var gx = cx - (cw * 3 + gapL * 2) / 2;
+  var y0L = dY + 66;
+
 buttons.push({ id: 'play',   x: gx,                  y: y0L,       w: cw * 3 + gapL * 2, h: 64, label: playLbl, fontSize: 23 });
 buttons.push({ id: 'duel',   x: gx,                  y: y0L + 76,  w: cw, h: ch, label: t('duel_btn'), subLabel: t('duel_stat') + ': ' + ((st.duel && st.duel.rating) || 1000), color: '#be185d', fontSize: 17 });
 buttons.push({ id: 'daily',  x: gx + cw + gapL,      y: y0L + 76,  w: cw, h: ch, label: t('daily'), subLabel: dailySub, color: save.isDailyClaimedToday() ? '#2b4c7e' : C_GREEN, fontSize: 17 });
@@ -3266,38 +3279,48 @@ var rowW = cardW - 40;
 var rowY = topY + 84;
 var rowH = v.portrait ? 104 : 84;
 for (var i = startIdx; i < Math.min(ACH_BRANCHES.length, startIdx + perPage); i++) {
-var br = ACH_BRANCHES[i];
-var curVal = br.val(st);
-var activeTier = 6;
-var allDone = true;
-for (var tIdx = 0; tIdx < br.tiers.length; tIdx++) {
-if (!stats.unlockedAch[br.id + '_' + tIdx]) { activeTier = tIdx; allDone = false; break; }
+  var br = ACH_BRANCHES[i];
+  var curVal = br.val(st);
+  var activeTier = 6;
+  var allDone = true;
+  for (var tIdx = 0; tIdx < br.tiers.length; tIdx++) {
+    if (!stats.unlockedAch[br.id + '_' + tIdx]) { activeTier = tIdx; allDone = false; break; }
+  }
+  var target = br.tiers[activeTier];
+  var rew = br.rewards[activeTier];
+  var pct = allDone ? 1 : Math.max(0, Math.min(1, curVal / target));
+  ctx.fillStyle = allDone ? 'rgba(31,122,92,0.42)' : 'rgba(255,255,255,0.06)';
+  roundRect(ctx, cx - rowW / 2, rowY, rowW, rowH, 12); ctx.fill();
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 17px ' + FONT; ctx.textAlign = 'left';
+  ctx.fillText(t(br.titleKey) + '  [' + t('ach_step') + ' ' + (allDone ? 7 : (activeTier + 1)) + '/7]', cx - rowW / 2 + 14, rowY + 22, rowW - 140);
+
+  ctx.fillStyle = th.accent;
+  ctx.font = 'bold 16px ' + FONT; ctx.textAlign = 'right';
+  ctx.fillText(allDone ? t('ach_done') : ('+' + rew), cx + rowW / 2 - 14, rowY + 22);
+
+  var leftVal = Math.max(0, target - curVal);
+  var progStr = curVal + ' / ' + target + (allDone ? '' : (' (' + t('ach_left') + ': ' + leftVal + ')'));
+
+  ctx.fillStyle = '#a6b3c6';
+  ctx.font = '12px ' + FONT; ctx.textAlign = 'left';
+  ctx.fillText(t(br.descKey), cx - rowW / 2 + 14, rowY + 46, rowW - 175);
+
+  ctx.fillStyle = '#7ef29a';
+  ctx.font = 'bold 12px ' + FONT; ctx.textAlign = 'right';
+  ctx.fillText(progStr, cx + rowW / 2 - 14, rowY + 46, 165);
+
+  var barX = cx - rowW / 2 + 14, barY = rowY + rowH - 16, barW = rowW - 28, barH = 8;
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  roundRect(ctx, barX, barY, barW, barH, 4); ctx.fill();
+  if (pct > 0) {
+    ctx.fillStyle = allDone ? '#4cd964' : '#3a7bd5';
+    roundRect(ctx, barX, barY, Math.max(8, barW * pct), barH, 4); ctx.fill();
+  }
+  rowY += rowH + 10;
 }
-var target = br.tiers[activeTier];
-var rew = br.rewards[activeTier];
-var pct = allDone ? 1 : Math.max(0, Math.min(1, curVal / target));
-ctx.fillStyle = allDone ? 'rgba(31,122,92,0.42)' : 'rgba(255,255,255,0.06)';
-roundRect(ctx, cx - rowW / 2, rowY, rowW, rowH, 12); ctx.fill();
-ctx.fillStyle = '#fff';
-ctx.font = 'bold 17px ' + FONT; ctx.textAlign = 'left';
-ctx.fillText(t(br.titleKey) + '  [' + t('ach_step') + ' ' + (allDone ? 7 : (activeTier + 1)) + '/7]', cx - rowW / 2 + 14, rowY + 24, rowW - 140);
-ctx.fillStyle = th.accent;
-ctx.font = 'bold 16px ' + FONT; ctx.textAlign = 'right';
-ctx.fillText(allDone ? t('ach_done') : ('+' + rew), cx + rowW / 2 - 14, rowY + 24);
-ctx.fillStyle = '#cfd8e3';
-ctx.font = '13px ' + FONT; ctx.textAlign = 'left';
-var leftVal = Math.max(0, target - curVal);
-var progStr = curVal + ' / ' + target + (allDone ? '' : ('  (' + t('ach_left') + ': ' + leftVal + ')'));
-ctx.fillText(progStr, cx - rowW / 2 + 14, rowY + 48, rowW - 28);
-var barX = cx - rowW / 2 + 14, barY = rowY + rowH - 18, barW = rowW - 28, barH = 8;
-ctx.fillStyle = 'rgba(0,0,0,0.4)';
-roundRect(ctx, barX, barY, barW, barH, 4); ctx.fill();
-if (pct > 0) {
-ctx.fillStyle = allDone ? '#4cd964' : '#3a7bd5';
-roundRect(ctx, barX, barY, Math.max(8, barW * pct), barH, 4); ctx.fill();
-}
-rowY += rowH + 10;
-}
+
 var navY = topY + cardH - 122;
 buttons = [
 { id: 'ach_prev', x: cx - rowW / 2, y: navY, w: 120, h: 44, label: '<', active: achPage > 0, color: '#2b394a', fontSize: 20 },
@@ -3401,7 +3424,7 @@ for (var b = 0; b < buttons.length; b++) { drawButton(ctx, buttons[b]); }
           rowY += rowH + 6;
         }
       }
-    } else {
+      } else {
       var tier = (st.league && st.league.tier) || 0;
       var lg = LEAGUES[tier] || LEAGUES[0];
       var goal = lg.base * 3;
@@ -3409,19 +3432,19 @@ for (var b = 0; b < buttons.length; b++) { drawButton(ctx, buttons[b]); }
       var pct = Math.max(0, Math.min(1, wScore / goal));
 
       ctx.fillStyle = 'rgba(0,0,0,0.34)';
-      roundRect(ctx, cx - rowW / 2, rowY, rowW, 74, 14); ctx.fill();
+      roundRect(ctx, cx - rowW / 2, rowY, rowW, 92, 14); ctx.fill();
       ctx.strokeStyle = lg.color; ctx.lineWidth = 1.6;
-      roundRect(ctx, cx - rowW / 2, rowY, rowW, 74, 14); ctx.stroke();
+      roundRect(ctx, cx - rowW / 2, rowY, rowW, 92, 14); ctx.stroke();
 
       ctx.fillStyle = lg.color;
       ctx.font = 'bold 20px ' + FONT; ctx.textAlign = 'left';
-      ctx.fillText(lg.name, cx - rowW / 2 + 16, rowY + 24);
+      ctx.fillText(lg.name, cx - rowW / 2 + 16, rowY + 22);
 
       ctx.fillStyle = '#4cd964';
       ctx.font = 'bold 12px ' + FONT; ctx.textAlign = 'right';
-      ctx.fillText('▲ ' + t('league_promo') + '   •   ▼ ' + t('league_demo'), cx + rowW / 2 - 16, rowY + 24, rowW - 180);
+      ctx.fillText('▲ ' + t('league_promo') + '   •   ▼ ' + t('league_demo'), cx + rowW / 2 - 16, rowY + 22, rowW - 180);
 
-      var bX = cx - rowW / 2 + 16, bY = rowY + 46, bW = rowW - 32;
+      var bX = cx - rowW / 2 + 16, bY = rowY + 42, bW = rowW - 32;
       ctx.fillStyle = 'rgba(255,255,255,0.14)';
       roundRect(ctx, bX, bY, bW, 12, 6); ctx.fill();
       if (pct > 0) {
@@ -3432,7 +3455,12 @@ for (var b = 0; b < buttons.length; b++) { drawButton(ctx, buttons[b]); }
       ctx.font = 'bold 11px ' + FONT; ctx.textAlign = 'center';
       ctx.fillText(t('league_goal') + ': ' + wScore + ' / ' + goal, cx, bY + 6);
 
-      rowY += 84;
+      ctx.fillStyle = '#ffd700';
+      ctx.font = '11px ' + FONT; ctx.textAlign = 'center';
+      ctx.fillText(t('ux_league_prize'), cx, rowY + 74, rowW - 24);
+
+      rowY += 100;
+
             var divList = new Array();
       var myCountryL = (st.settings && st.settings.country) || 'RU';
       if (cloudLeagueLeaderboard && cloudLeagueLeaderboard.length > 0) {
