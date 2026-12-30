@@ -1,4 +1,4 @@
-/* game.js — P-001 «Маджонг+» | Версия: 16.0 (Дивизион лиги, виджет копилки, каскад костей, индикатор 1 хода, мини-пирамида, честные дуэли, ледяной Мастер) */
+/* game.js — P-001 «Маджонг+» | Версия: 18.0 (Дивизион лиги, виджет копилки, каскад костей, индикатор 1 хода, мини-пирамида, честные дуэли, ледяной Мастер) */
 'use strict';
 var PAPGame = (function () {
   var host = null, bridge = null, bus = null, save = null, CFG = null;
@@ -69,7 +69,8 @@ var DUEL_FORMATIONS = new Array(2, 5, 7, 11);
     { id: 'nohint', titleKey: 'ach_b_clean',  val: function (st) { return st.stats.noHintWins; },       tiers: new Array(1, 10, 50, 150, 400, 1000, 3000),               rewards: new Array(60, 150, 400, 1000, 2200, 4200, 8500) },
     { id: 'master', titleKey: 'ach_b_master', val: function (st) { return st.stats.masterWins; },       tiers: new Array(1, 5, 20, 60, 150, 400, 1000),                  rewards: new Array(90, 250, 650, 1600, 3400, 6500, 12000) },
     { id: 'cups',   titleKey: 'ach_b_cups',   val: function (st) { return st.calendar.cups || 0; },     tiers: new Array(1, 3, 6, 12, 20, 32, 48),                       rewards: new Array(120, 350, 900, 2200, 4500, 8500, 15000) },
-    { id: 'shop',   titleKey: 'ach_b_shop',   val: function (st) { return (st.owned.styles.length - 1) + (st.owned.themes.length - 1) + (st.owned.iconSets.length - 1); }, tiers: new Array(2, 5, 10, 15, 20, 24, 28), rewards: new Array(90, 220, 550, 1300, 2800, 5200, 9000) },
+    { id: 'shop',   titleKey: 'ach_b_shop',   val: function (st) { return Math.max(0, (st.owned.styles.length - 1)) + Math.max(0, (st.owned.themes.length - 1)) + Math.max(0, (st.owned.iconSets.length - 1)); }, tiers: new Array(2, 5, 10, 15, 20, 24, 28), rewards: new Array(90, 220, 550, 1300, 2800, 5200, 9000) },
+
     { id: 'zen',    titleKey: 'ach_b_zen',    val: function (st) { return st.stats.zenWins; },          tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(50, 120, 300, 750, 1600, 3200, 6500) },
 { id: 'wheel',  titleKey: 'ach_b_wheel',  val: function (st) { return st.stats.wheelSpins; },       tiers: new Array(1, 10, 30, 100, 250, 600, 1500),                rewards: new Array(50, 120, 300, 750, 1600, 3200, 6500) },
 { id: 'boost',  titleKey: 'ach_b_boost',  val: function (st) { return st.stats.boostersUsed; },     tiers: new Array(3, 15, 50, 150, 400, 1000, 2500),               rewards: new Array(60, 150, 380, 900, 2000, 3800, 7500) },
@@ -205,7 +206,7 @@ return !st || !st.settings || st.settings.fx !== false;
 }
 function setAdBusy(flag) {
 adBusy = !!flag;
-adBusyUntil = adBusy ? (Date.now() + 35000) : 0;
+adBusyUntil = adBusy ? (Date.now() + 8000) : 0;
 }
 function encodeDuelCode(seedNum, secs) {
 var s = Math.max(0, Math.min(46655, Math.floor(seedNum))).toString(36).toUpperCase();
@@ -969,35 +970,50 @@ navigator.share(shareData).catch(function () {});
 }
 }
 function shareProgress(customTitle, customSub, eventKey) {
-var st = save.get();
-var stats = ensureStats(st);
-var uKey = eventKey || ('general_' + ((st.shareMeta && st.shareMeta.countToday) || 0));
-var bonus = applyShareReward(uKey);
-var cTitle = customTitle || (t('level') + ' ' + (st.maxLevel + 1) + '  •  ' + totalStarsCount(st) + ' ★');
-var cSub = customSub || (t('score') + ': ' + stats.totalScore + '  •  ' + t('best_combo') + ': x' + stats.bestCombo);
-var shareUrl = (bridge && typeof bridge.getAppUrl === 'function') ? bridge.getAppUrl('') : '';
-var shareText = t('title') + ' — ' + cTitle + ' (' + cSub + '). ' + t('share_cta') + (shareUrl ? (' ' + shareUrl) : '');
-if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-navigator.clipboard.writeText(shareText).catch(function () {});
+  var st = save.get();
+  var stats = ensureStats(st);
+  var uKey = eventKey || ('general_' + ((st.shareMeta && st.shareMeta.countToday) || 0));
+  var cTitle = customTitle || (t('level') + ' ' + (st.maxLevel + 1) + '  •  ' + totalStarsCount(st) + ' ★');
+  var cSub = customSub || (t('score') + ': ' + stats.totalScore + '  •  ' + t('best_combo') + ': x' + stats.bestCombo);
+  var shareUrl = (bridge && typeof bridge.getAppUrl === 'function') ? bridge.getAppUrl('') : '';
+  var shareText = t('title') + ' — ' + cTitle + ' (' + cSub + '). ' + t('share_cta') + (shareUrl ? (' ' + shareUrl) : '');
+
+  if (bridge && typeof bridge.showShareDialog === 'function') {
+    var handled = bridge.showShareDialog(shareUrl, function (sharedOk) {
+      if (sharedOk) {
+        var bonus = applyShareReward(uKey);
+        showToast(bonus > 0 ? (t('copied') + ' +' + bonus) : t('copied'));
+        dirty = true;
+      }
+    });
+    if (handled) { return; }
+  }
+
+  var bonusLocal = applyShareReward(uKey);
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(shareText).catch(function () {});
+  }
+  showToast(bonusLocal > 0 ? (t('copied') + ' +' + bonusLocal) : t('copied'));
+  try {
+    var cardCanvas = buildShareCardCanvas(cTitle, cSub, null);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && cardCanvas.toBlob) {
+      cardCanvas.toBlob(function (blob) {
+        if (blob && typeof File === 'function') {
+          var file = new File([blob], 'mahjong-plus.png', { type: 'image/png' });
+          var shareObj = { title: t('title'), text: shareText, files: [file] };
+          if (!navigator.canShare || navigator.canShare(shareObj)) {
+            navigator.share(shareObj).catch(function () {
+              navigator.share({ title: t('title'), text: shareText }).catch(function () {});
+            });
+            return;
+          }
+        }
+        navigator.share({ title: t('title'), text: shareText }).catch(function () {});
+      }, 'image/png');
+    }
+  } catch (e) {}
 }
-showToast(bonus > 0 ? (t('copied') + ' +' + bonus) : t('copied'));
-if (bridge && typeof bridge.showShareDialog === 'function' && bridge.showShareDialog(shareUrl)) {
-return;
-}
-try {
-var cardCanvas = buildShareCardCanvas(cTitle, cSub, null);
-if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && cardCanvas.toBlob) {
-cardCanvas.toBlob(function (blob) {
-if (blob && typeof File === 'function') {
-var file = new File([blob], 'mahjong-plus.png', { type: 'image/png' });
-var shareObj = { title: t('title'), text: shareText, files: [file] };
-if (!navigator.canShare || navigator.canShare(shareObj)) {
-navigator.share(shareObj).catch(function () {
-navigator.share({ title: t('title'), text: shareText }).catch(function () {});
-});
-return;
-}
-}
+
 navigator.share({ title: t('title'), text: shareText }).catch(function () {});
 }, 'image/png');
 }
@@ -2121,7 +2137,8 @@ if (minCol > maxCol) { minCol = 0; minRow = 0; }
 var spanCols = Math.max(2, maxCol - minCol);
 var spanRows = Math.max(2, maxRow - minRow);
 var topPad = duelState.active ? (v.portrait ? 114 : 102) : (v.portrait ? 78 : 68);
-var botPad = v.portrait ? 144 : 86;
+var botPad = v.portrait ? 172 : 114;
+
 var sidePad = v.portrait ? 20 : 40;
 var availW = Math.max(240, v.w - sidePad * 2);
 var availH = Math.max(240, v.h - topPad - botPad);
@@ -2617,32 +2634,33 @@ ctx.restore();
 var lblBolt    = st.inv.bolt > 0    ? (t('bolt') + ' [' + st.inv.bolt + ']')       : (t('bolt') + ' (' + CFG.economy.BOLT_PRICE + ')');
 var lblUndo    = st.inv.undo > 0    ? (t('undo') + ' [' + st.inv.undo + ']')       : (t('undo') + ' (' + CFG.economy.UNDO_PRICE + ')');
 var lblShuf    = st.inv.shuffle > 0 ? (t('shuffle') + ' [' + st.inv.shuffle + ']') : (t('shuffle') + ' (' + CFG.economy.SHUFFLE_PRICE + ')');
-if (v.portrait) {
-var gap = 8;
-var bh = 52;
-var row2Y = v.h - bh - 12;
-var row1Y = row2Y - bh - 8;
-var bw4 = Math.floor((v.w - pad * 2 - gap * 3) / 4);
-buttons.push({ id: 'hint',    x: pad,                 y: row1Y, w: bw4, h: bh, label: lblHint,    fontSize: 13 });
-buttons.push({ id: 'magnet',  x: pad + (bw4 + gap),   y: row1Y, w: bw4, h: bh, label: lblMagnet,  color: '#0e7490', fontSize: 13 });
-buttons.push({ id: 'lantern', x: pad + (bw4 + gap)*2, y: row1Y, w: bw4, h: bh, label: lblLantern, color: '#0f766e', fontSize: 13 });
-buttons.push({ id: 'bolt',    x: pad + (bw4 + gap)*3, y: row1Y, w: bw4, h: bh, label: lblBolt,    color: '#b45309', fontSize: 13 });
-var bw3 = Math.floor((v.w - pad * 2 - gap * 2) / 3);
-buttons.push({ id: 'undo',    x: pad,                 y: row2Y, w: bw3, h: bh, label: lblUndo,    active: undoStack.length > 0, fontSize: 13 });
-buttons.push({ id: 'shuffle', x: pad + (bw3 + gap),   y: row2Y, w: bw3, h: bh, label: lblShuf,    pulseGold: warnShuffle, fontSize: 13 });
-buttons.push({ id: 'menu',    x: pad + (bw3 + gap)*2, y: row2Y, w: bw3, h: bh, label: t('to_menu'), color: '#3b4859', fontSize: 14 });
-} else {
-var gapL = 8;
-var bw = Math.floor((v.w - pad * 2 - gapL * 6) / 7);
-var by = v.h - 60, bhL = 48;
-buttons.push({ id: 'hint',    x: pad,                 y: by, w: bw, h: bhL, label: lblHint,    fontSize: 13 });
-buttons.push({ id: 'magnet',  x: pad + (bw + gapL),   y: by, w: bw, h: bhL, label: lblMagnet,  color: '#0e7490', fontSize: 13 });
-buttons.push({ id: 'lantern', x: pad + (bw + gapL)*2, y: by, w: bw, h: bhL, label: lblLantern, color: '#0f766e', fontSize: 13 });
-buttons.push({ id: 'bolt',    x: pad + (bw + gapL)*3, y: by, w: bw, h: bhL, label: lblBolt,    color: '#b45309', fontSize: 13 });
-buttons.push({ id: 'undo',    x: pad + (bw + gapL)*4, y: by, w: bw, h: bhL, label: lblUndo,    active: undoStack.length > 0, fontSize: 13 });
-buttons.push({ id: 'shuffle', x: pad + (bw + gapL)*5, y: by, w: bw, h: bhL, label: lblShuf,    pulseGold: warnShuffle, fontSize: 13 });
-buttons.push({ id: 'menu',    x: pad + (bw + gapL)*6, y: by, w: bw, h: bhL, label: t('to_menu'), color: '#3b4859', fontSize: 14 });
-}
+  if (v.portrait) {
+    var gap = 8;
+    var bh = 50;
+    var row2Y = v.h - bh - 38;
+    var row1Y = row2Y - bh - 8;
+    var bw4 = Math.floor((v.w - pad * 2 - gap * 3) / 4);
+    buttons.push({ id: 'hint',    x: pad,                 y: row1Y, w: bw4, h: bh, label: lblHint,    fontSize: 13 });
+    buttons.push({ id: 'magnet',  x: pad + (bw4 + gap),   y: row1Y, w: bw4, h: bh, label: lblMagnet,  color: '#0e7490', fontSize: 13 });
+    buttons.push({ id: 'lantern', x: pad + (bw4 + gap)*2, y: row1Y, w: bw4, h: bh, label: lblLantern, color: '#0f766e', fontSize: 13 });
+    buttons.push({ id: 'bolt',    x: pad + (bw4 + gap)*3, y: row1Y, w: bw4, h: bh, label: lblBolt,    color: '#b45309', fontSize: 13 });
+    var bw3 = Math.floor((v.w - pad * 2 - gap * 2) / 3);
+    buttons.push({ id: 'undo',    x: pad,                 y: row2Y, w: bw3, h: bh, label: lblUndo,    active: undoStack.length > 0, fontSize: 13 });
+    buttons.push({ id: 'shuffle', x: pad + (bw3 + gap),   y: row2Y, w: bw3, h: bh, label: lblShuf,    pulseGold: warnShuffle, fontSize: 13 });
+    buttons.push({ id: 'menu',    x: pad + (bw3 + gap)*2, y: row2Y, w: bw3, h: bh, label: t('to_menu'), color: '#3b4859', fontSize: 14 });
+  } else {
+    var gapL = 8;
+    var bw = Math.floor((v.w - pad * 2 - gapL * 6) / 7);
+    var by = v.h - 86, bhL = 48;
+    buttons.push({ id: 'hint',    x: pad,                 y: by, w: bw, h: bhL, label: lblHint,    fontSize: 13 });
+    buttons.push({ id: 'magnet',  x: pad + (bw + gapL),   y: by, w: bw, h: bhL, label: lblMagnet,  color: '#0e7490', fontSize: 13 });
+    buttons.push({ id: 'lantern', x: pad + (bw + gapL)*2, y: by, w: bw, h: bhL, label: lblLantern, color: '#0f766e', fontSize: 13 });
+    buttons.push({ id: 'bolt',    x: pad + (bw + gapL)*3, y: by, w: bw, h: bhL, label: lblBolt,    color: '#b45309', fontSize: 13 });
+    buttons.push({ id: 'undo',    x: pad + (bw + gapL)*4, y: by, w: bw, h: bhL, label: lblUndo,    active: undoStack.length > 0, fontSize: 13 });
+    buttons.push({ id: 'shuffle', x: pad + (bw + gapL)*5, y: by, w: bw, h: bhL, label: lblShuf,    pulseGold: warnShuffle, fontSize: 13 });
+    buttons.push({ id: 'menu',    x: pad + (bw + gapL)*6, y: by, w: bw, h: bhL, label: t('to_menu'), color: '#3b4859', fontSize: 14 });
+  }
+
 for (var i = 0; i < buttons.length; i++) { drawButton(ctx, buttons[i]); }
 }
 function drawMenu(ctx, v) {
