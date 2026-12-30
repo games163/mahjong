@@ -3076,11 +3076,12 @@ fontSize: 15
 }
 var chestY = topY + cardH - 166;
 var chests = [
-{ days: 7,  prize: '+120 & 🏆', icon: '🎁' },
-{ days: 14, prize: '+120 & 🧲', icon: '🎁' },
-{ days: 21, prize: '+120 & 🏮', icon: '🎁' },
-{ days: 28, prize: '+120 & 🏆', icon: '👑' }
+  { days: 7,  prize: '+120 & +1 ' + t('cal_cups'), icon: '★ 7' },
+  { days: 14, prize: '+120 & ' + t('magnet'),    icon: '★ 14' },
+  { days: 21, prize: '+120 & ' + t('lantern'),   icon: '★ 21' },
+  { days: 28, prize: '+120 & +1 ' + t('cal_cups'), icon: '★ 28' }
 ];
+
 
 var rowW = cardW - 44;
 var cx0 = cx - rowW / 2;
