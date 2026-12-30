@@ -300,7 +300,7 @@ function pumpToastQueue() {
     animActive = true;
   }
 }
-}
+
 function playSfx(kind, combo) {
 var st = save && save.get();
 if (st && st.settings && !st.settings.sound) { return; }
@@ -1020,25 +1020,27 @@ function shareProgress(customTitle, customSub, eventKey) {
 }
 
 function persistRound() {
-var st = save.get();
-if (screen === 'game' && (mode === 'level' || mode === 'daily')) {
-st.round = {
-mode: mode,
-level: level,
-formIdx: currentFormIdx,
-day: calSelectedDay,
-codes: codes.slice(),
-goldCodes: goldCodes.slice(),
-fogSlots: fogSlots.slice(),
-hintsUsed: hintsUsedInRound,
-elapsedMs: Math.max(0, Date.now() - gameStart),
-difficulty: roundDifficultyIdx
-};
-} else {
-st.round = null;
+  var st = save.get();
+  if (screen === 'game' && (mode === 'level' || mode === 'daily')) {
+    st.round = {
+      mode: mode,
+      level: level,
+      formIdx: currentFormIdx,
+      day: calSelectedDay,
+      codes: codes.slice(),
+      goldCodes: goldCodes.slice(),
+      fogSlots: fogSlots.slice(),
+      iceSlots: iceSlots.slice(),
+      hintsUsed: hintsUsedInRound,
+      elapsedMs: Math.max(0, Date.now() - gameStart),
+      difficulty: roundDifficultyIdx
+    };
+  } else {
+    st.round = null;
+  }
+  save.persist();
 }
-save.persist();
-}
+
 function onPause(paused) {
 if (screen !== 'game') { return; }
 if (paused) {
@@ -1151,7 +1153,8 @@ return;
 codes = r.codes.slice();
 goldCodes = Array.isArray(r.goldCodes) ? r.goldCodes.slice() : new Array();
 fogSlots = Array.isArray(r.fogSlots) ? r.fogSlots.slice() : new Array();
-iceSlots = new Array();
+iceSlots = Array.isArray(r.iceSlots) ? r.iceSlots.slice() : new Array();
+
 roundRnd = mulberry32(seedFrom('res_' + level + '_' + Date.now()));
 rebuildOcc();
 revealUnlockedFog();
