@@ -4,11 +4,11 @@ var PAPConfig = {
   field: { baseW: 1024, baseH: 768 },
   economy: {
     START_COINS: 100,
-    PAIR_COIN: 2,
-    LEVEL_FIRST: 80,
-    LEVEL_REPLAY: 15,
-    STAR3_BONUS: 50,
-    QUEST_BONUS: 200,
+    PAIR_COIN: 1,
+    LEVEL_FIRST: 45,
+    LEVEL_REPLAY: 12,
+    STAR3_BONUS: 25,
+    QUEST_BONUS: 100,
     UNDO_PRICE: 40,
     SHUFFLE_PRICE: 80,
     SHUFFLE_AD_BONUS: 20,
@@ -23,16 +23,17 @@ var PAPConfig = {
     HAPPY_HOUR_MS: 900000,
     HAPPY_HOUR_COOLDOWN_MS: 7200000,
     SHARE_COOLDOWN_MS: 300000,
-    SHARE_REWARDS: new Array(30, 50, 75),
+    SHARE_REWARDS: new Array(20, 35, 50),
     PIGGY_STEP: 40,
     PIGGY_REPLAY_STEP: 10,
     PIGGY_MIN_OPEN: 1500,
     PIGGY_MAX: 4500,
-    DUEL_WIN_COINS: 150,
-    DUEL_OPEN_COINS: 80,
+    DUEL_WIN_COINS: 90,
+    DUEL_OPEN_COINS: 40,
     DUEL_WIN_PTS: 120,
-    DUEL_STREAK_STEP: 25
+    DUEL_STREAK_STEP: 15
   },
+
   difficulties: [
     { id: 'relax',   nameKey: 'diff_relax',   coinMult: 0.8, scoreMult: 0.8, fogPairs: 0, icePairs: 0 },
     { id: 'classic', nameKey: 'diff_classic', coinMult: 1.0, scoreMult: 1.0, fogPairs: 2, icePairs: 0 },
