@@ -1,4 +1,4 @@
-/* pap-sdk.js — P-001 «Маджонг+» | Версия: 19.0 (Мультиплатформа: Яндекс Игры + Единый SDK VK Bridge для ВК/ОК/Дзен) */
+/* pap-sdk.js — P-001 «Маджонг+» | Версия: 20.0 (Мультиплатформа: Яндекс Игры + Единый SDK VK Bridge для ВК/ОК/Дзен) */
 'use strict';
 var PAPSdk = (function () {
   var platform = 'none'; // 'yandex' | 'vk' | 'none'
@@ -75,7 +75,7 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
     return 'ru';
   }
 
-  function getPayload() {
+    function getPayload() {
     if (platform === 'yandex') {
       try {
         if (sdk && sdk.environment && typeof sdk.environment.payload === 'string' && sdk.environment.payload) {
@@ -83,14 +83,21 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
         }
       } catch (e) {}
     }
-	
-	if (vkLocationHash) {
+
+    if (vkLocationHash) {
       var vh = vkLocationHash.replace(/^#/, '');
       if (vh.indexOf('duel=') === 0) { return decodeURIComponent(vh.slice(5)); }
+      if (vh.indexOf('duel_') === 0) { return decodeURIComponent(vh.slice(5)); }
       if (/^[0-9A-Za-z]{3}-?[0-9]{3}$/.test(vh)) { return vh; }
     }
-	
+
     try {
+      if (vkParams.custom_args) {
+        var ca = String(vkParams.custom_args);
+        if (ca.indexOf('duel_') === 0) { return ca.slice(5); }
+        if (ca.indexOf('duel=') === 0) { return ca.slice(5); }
+        if (/^[0-9A-Za-z]{3}-?[0-9]{3}$/.test(ca)) { return ca; }
+      }
       if (typeof window !== 'undefined' && window.location) {
         if (window.location.hash) {
           var h = window.location.hash.replace(/^#/, '');
@@ -103,6 +110,7 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
     } catch (e) {}
     return '';
   }
+
 
     function isOdnoklassnikiEnv() {
     try {
@@ -125,7 +133,7 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
     } catch (e) { return false; }
   }
 
-  function getAppUrl(payloadStr) {
+    function getAppUrl(payloadStr) {
     if (platform === 'yandex') {
       try {
         var appId = sdk && sdk.environment && sdk.environment.app && sdk.environment.app.id;
@@ -139,9 +147,12 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
       } catch (e) {}
     } else if (platform === 'vk') {
       var isOk = isOdnoklassnikiEnv();
-      var vkUrl = isOk
-        ? ('https://ok.' + 'ru/game/512005250667')
-        : ('https://vk.' + 'com/app' + (vkParams.vk_app_id || '54999757'));
+      if (isOk) {
+        var okUrl = 'https://ok.' + 'ru/game/512005250667';
+        if (payloadStr) { okUrl += '?custom_args=duel_' + encodeURIComponent(payloadStr); }
+        return okUrl;
+      }
+      var vkUrl = 'https://vk.' + 'com/app' + (vkParams.vk_app_id || '54999757');
       if (payloadStr) { vkUrl += '#duel=' + encodeURIComponent(payloadStr); }
       return vkUrl;
     }
@@ -149,6 +160,7 @@ var lastLeagueKey = '', lastLeagueScore = -1, lastLeagueTime = 0, leagueRetryTim
     var base = (typeof window !== 'undefined' && window.location) ? window.location.href.split('#')[0].split('?')[0] : '';
     return payloadStr ? (base + '#duel=' + encodeURIComponent(payloadStr)) : base;
   }
+
 
 
   function calcSaveWeight(obj) {
