@@ -1,4 +1,4 @@
-/* game.js — P-001 «Маджонг+» | Версия: 18.0 (Дивизион лиги, виджет копилки, каскад костей, индикатор 1 хода, мини-пирамида, честные дуэли, ледяной Мастер) */
+/* game.js — P-001 «Маджонг+» | Версия: 19.0 (Дивизион лиги, виджет копилки, каскад костей, индикатор 1 хода, мини-пирамида, честные дуэли, ледяной Мастер) */
 'use strict';
 var PAPGame = (function () {
   var host = null, bridge = null, bus = null, save = null, CFG = null;
@@ -1977,10 +1977,13 @@ var desiredNorm = ((Math.PI * 1.5 - (targetIdx + 0.5) * slice) % (Math.PI * 2) +
 var curNorm = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
 var delta = (desiredNorm - curNorm + Math.PI * 2) % (Math.PI * 2) + Math.PI * 2 * 5;
 wheelVel = delta * (1 - 0.985) + 0.0035;
-wheelSpinning = true;
-wheelWonIdx = -1;
-lastWheelSector = -1;
-dirty = true;
+      wheelSpinning = true;
+      wheelWonIdx = -1;
+      lastWheelSector = -1;
+      toastMsg = '';
+      toastUntil = 0;
+      dirty = true;
+
 animActive = true;
 };
 if (!useAd) {
@@ -2132,7 +2135,8 @@ if (minCol > maxCol) { minCol = 0; minRow = 0; }
 var spanCols = Math.max(2, maxCol - minCol);
 var spanRows = Math.max(2, maxRow - minRow);
 var topPad = duelState.active ? (v.portrait ? 114 : 102) : (v.portrait ? 78 : 68);
-var botPad = v.portrait ? 172 : 114;
+var botPad = v.portrait ? 188 : 132;
+
 
 var sidePad = v.portrait ? 20 : 40;
 var availW = Math.max(240, v.w - sidePad * 2);
@@ -2632,7 +2636,7 @@ var lblShuf    = st.inv.shuffle > 0 ? (t('shuffle') + ' [' + st.inv.shuffle + ']
   if (v.portrait) {
     var gap = 8;
     var bh = 50;
-    var row2Y = v.h - bh - 38;
+    var row2Y = v.h - bh - 54;
     var row1Y = row2Y - bh - 8;
     var bw4 = Math.floor((v.w - pad * 2 - gap * 3) / 4);
     buttons.push({ id: 'hint',    x: pad,                 y: row1Y, w: bw4, h: bh, label: lblHint,    fontSize: 13 });
@@ -2646,7 +2650,7 @@ var lblShuf    = st.inv.shuffle > 0 ? (t('shuffle') + ' [' + st.inv.shuffle + ']
   } else {
     var gapL = 8;
     var bw = Math.floor((v.w - pad * 2 - gapL * 6) / 7);
-    var by = v.h - 86, bhL = 48;
+    var by = v.h - 104, bhL = 48;
     buttons.push({ id: 'hint',    x: pad,                 y: by, w: bw, h: bhL, label: lblHint,    fontSize: 13 });
     buttons.push({ id: 'magnet',  x: pad + (bw + gapL),   y: by, w: bw, h: bhL, label: lblMagnet,  color: '#0e7490', fontSize: 13 });
     buttons.push({ id: 'lantern', x: pad + (bw + gapL)*2, y: by, w: bw, h: bhL, label: lblLantern, color: '#0f766e', fontSize: 13 });
@@ -2655,6 +2659,7 @@ var lblShuf    = st.inv.shuffle > 0 ? (t('shuffle') + ' [' + st.inv.shuffle + ']
     buttons.push({ id: 'shuffle', x: pad + (bw + gapL)*5, y: by, w: bw, h: bhL, label: lblShuf,    pulseGold: warnShuffle, fontSize: 13 });
     buttons.push({ id: 'menu',    x: pad + (bw + gapL)*6, y: by, w: bw, h: bhL, label: t('to_menu'), color: '#3b4859', fontSize: 14 });
   }
+
 
 for (var i = 0; i < buttons.length; i++) { drawButton(ctx, buttons[i]); }
 }
@@ -4389,7 +4394,6 @@ else { toMenu(); }
 }
 }
 function processTapAt(p) {
-if (adBusy) { return; }
 if (toastMsg && Date.now() < toastUntil) {
 var vT = getView();
 var twT = Math.min(500, vT.w - 32);
@@ -4403,8 +4407,15 @@ dirty = true;
 }
 for (var i = buttons.length - 1; i >= 0; i--) {
 var b = buttons[i];
-if (b.active !== false && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { handleButton(b.id); return; }
+if (b.active !== false && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) {
+if (adBusy && b.id !== 'menu' && b.id !== 'to_menu' && b.id !== 'menu_win' && b.id !== 'menu_nomoves') { return; }
+if (adBusy) { setAdBusy(false); }
+handleButton(b.id);
+return;
 }
+}
+if (adBusy) { return; }
+
 if (screen !== 'game' || modal !== null) { return; }
 var bestSlot = -1;
 var bestLayer = -1;
