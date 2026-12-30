@@ -1,4 +1,4 @@
-/* save.js — P-001 «Маджонг+» | Версия: 9.0 (Сжатие starsStr, 30д сезон, анти-перевод часов 15м, защита заморозки и токенов) */
+/* save.js — P-001 «Маджонг+» | Версия: 10.0 (Сжатие starsStr, 30д сезон, анти-перевод часов 15м, защита заморозки и токенов) */
 'use strict';
 var PAPSave = (function () {
   var KEY = 'pap_save_v1';
@@ -504,7 +504,8 @@ function flushOnHide() {
 if (timer) { clearTimeout(timer); timer = null; }
 write();
 }
-function dailyRewardOf(streak) { return 60 + 20 * Math.min(streak, 6); }
+function dailyRewardOf(streak) { return 40 + 10 * Math.min(streak, 6); }
+
 function isDailyClaimedToday() { return state.daily.lastUTC === todayUTC(); }
 return {
 init: function (b, bb) { bridge = b; bus = bb; load(); },
