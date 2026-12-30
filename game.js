@@ -1014,11 +1014,6 @@ function shareProgress(customTitle, customSub, eventKey) {
   } catch (e) {}
 }
 
-navigator.share({ title: t('title'), text: shareText }).catch(function () {});
-}, 'image/png');
-}
-} catch (e) {}
-}
 function persistRound() {
 var st = save.get();
 if (screen === 'game' && (mode === 'level' || mode === 'daily')) {
